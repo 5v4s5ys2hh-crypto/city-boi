@@ -38,7 +38,7 @@ const AI={
  left(){try{const o=JSON.parse(AI.ls('aileft')||'{}');return o.d===ryToday()?o.n:null}catch(e){return null}},
  async call(system,user,opt){opt=opt||{};
   if(!AI.on())throw new Error('off');const u=AI.url();if(!u)throw new Error('nourl');if(navigator.onLine===false)throw new Error('offline');
-  const body={system:system+(S.lang==='ar'?'\nReply in Saudi Arabic.':'\nReply in English.'),messages:[{role:'user',content:user}],json:!!opt.json,max:opt.max||900};
+  const body={system:system+(S.lang==='ar'&&!opt.en?'\nReply in Saudi Arabic.':'\nReply in English.'),messages:[{role:'user',content:user}],json:!!opt.json,max:opt.max||900};
   if(opt.image)body.image=String(opt.image).replace(/^data:image\/\w+;base64,/,'');if(opt.search)body.search=true;
   const c=new AbortController(),tm=setTimeout(()=>c.abort(),opt.timeout||45000);
   try{const r=await fetch(u+'/ai/'+AI.tok(),{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});
