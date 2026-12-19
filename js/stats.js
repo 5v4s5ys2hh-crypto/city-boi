@@ -64,7 +64,7 @@ const IG={
   S.igStories.sort((a,b)=>String(b.t).localeCompare(String(a.t)));if(S.igStories.length>500)S.igStories.length=500;save()},
  async refresh(part){const parts=part?[part]:IGPARTS,wait=parts.map(IG.left).filter(Boolean);
   if(wait.length===parts.length){SAFE.toast(T('readyIn')+' '+Math.ceil(Math.min(...wait)/6e4)+' '+T('min'),'info');return}
-  for(const p of parts){if(IG.left(p))continue;IG.cool(p,Date.now());if(!(await IG.load(p,true)))break}},
+  for(const p of parts){if(IG.left(p))continue;IG.cool(p,Date.now());if(!(await IG.load(p,true))){IG.cool(p,0);break}}},
  paint(){if(tab==='agencies'&&asub==='stats')render(1)}
 };
 if(!S.ig||typeof S.ig!=='object')S.ig={};if(!S.ig.hist||typeof S.ig.hist!=='object')S.ig.hist={};
