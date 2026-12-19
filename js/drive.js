@@ -157,7 +157,7 @@ Object.assign(A,{
   if(await SAFE.ask(S.lang==='ar'?'تستبدل نسخة درايف بهالجوال؟':'Overwrite the Drive backup with this phone?',S.lang==='ar'?'نسخة درايف فيها أشياء مو موجودة هنا. النسخ اليومية القديمة تبقى في درايف.':'The Drive backup has things this phone doesn’t. Yesterday’s and older daily versions stay in Drive, so you can still get them back.',S.lang==='ar'?'استبدل':'Overwrite')){GD.conflict=null;try{await GD.push(true,1);render(1)}catch(e){SAFE.toast('Could not back up: '+e.message,'error')}}},
  async gdBack(){GD.msg('…');try{await GD.push(true);GD.setNeed(false);if(GD.conflict){$('sheet').innerHTML='';render(1)}}catch(e){GD.msg('Could not back up: '+e.message)}},
  gdReconnect(){GD.auth(true).then(()=>{GD.setNeed(false);GD.pending=true;return GD.sync()}).catch(e=>SAFE.toast('Could not reconnect: '+e.message,'error'))},
- async gdConnect(){const inp=$('gdcid'),v=inp&&inp.value.trim();if(v)try{localStorage.setItem(KEY+'.gdcid',v)}catch(e){}GD.msg('…');
+ async gdConnect(){const inp=$('gdcid'),v=inp&&inp.value.trim();if(v&&v!==GD.own()){GD.tok=null;GD.exp=0;GD.fid='';GD.seen=0}if(v)try{localStorage.setItem(KEY+'.gdcid',v)}catch(e){}GD.msg('…');
   try{await GD.auth(true);localStorage.setItem(KEY+'.gdon','1');const old=await GD.find(true);
    if(old){GD.seen=0;if(!SAFE.empty(S))GD.conflict={other:1,id:old.id};await GD.open(old.id)}
    else{await GD.push(true);$('sheet').innerHTML=settings()}render(1)}catch(e){GD.msg('Could not connect: '+e.message)}}
