@@ -1,10 +1,16 @@
 // City Boi's own Cloudflare Worker. Separate from Big Plans: nothing here is shared.
-// Routes:  POST /ai/<device code>   AI helper (Gemini first, Cloudflare Workers AI as backup)
-//          GET  /ig/<code>          My stats (Instagram), only for codes listed in IG_CODE
-// Secrets (Settings → Variables and Secrets): GEMINI_KEY, and later IG_TOKEN, IG_CODE.
+// Routes:  POST /ai/<device code>              AI helper (Gemini first, Cloudflare Workers AI as backup)
+//          GET  /ig/<code>?part=…&fresh=1      My stats: profile, posts, audience, stories (+ saved story history)
+//          GET  /ig/<code>/user/<username>     Watchlist: public numbers of another Creator/Business account
+//          GET  /ig/<code>/tag/<hashtag>       Hashtag radar: top and recent posts (Meta allows 30 new tags per 7 days)
+//          GET  /ig/<code>/tags                How many new hashtags are left this week
+//          POST /ig/<code>/watch               Saves your watchlist and tags so the hourly job can refresh them
+// Everything on /ig is READ-ONLY and only answers codes listed in IG_CODE.
+// Secrets (Settings → Variables and Secrets): GEMINI_KEY, META_TOKEN (system user token), IG_CODE.
 // Bindings: KV namespace named SUBS (required), Workers AI named AI (optional backup).
-// Optional variables: AI_DAILY (default 80 per device per day), ALLOW_ORIGIN, GEMINI_MODEL, CF_MODEL.
-// Cron trigger (optional, for My stats): "0 3 * * *" keeps the Instagram token fresh.
+// Optional variables: AI_DAILY (default 80 per device per day), ALLOW_ORIGIN, GEMINI_MODEL, CF_MODEL, IG_USER_ID, GRAPH_V.
+// Cron trigger: "0 * * * *" (every hour). Each run does one small job (Riyadh time):
+//   every hour except 03–06: save story stats before they vanish · 03:00 profile + posts · 04:00 audience · 05:00 watchlist · 06:00 hashtags
 const cors=env=>({'Access-Control-Allow-Origin':env.ALLOW_ORIGIN||'*','Access-Control-Allow-Methods':'POST,GET,OPTIONS','Access-Control-Allow-Headers':'content-type'});
 
 const GEM_MODELS=env=>[env.GEMINI_MODEL,'gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest','gemini-2.5-flash-lite'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -21,42 +27,108 @@ async function gemini(env,model,system,msgs,json,max,img,search){
 async function cfai(env,system,msgs,max){const r=await env.AI.run(env.CF_MODEL||'@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:system},...msgs],max_tokens:Math.min(max,1200)});
   const t=(r&&(r.response||r.result&&r.result.response))||'';if(!String(t).trim())throw new Error('cf empty');return String(t).trim()}
 
-// City Boi: your own Instagram stats (Instagram API with Instagram Login; no Facebook Page needed).
-// Secrets: IG_TOKEN (long-lived token from your Meta app) and IG_CODE (your City Boi device code(s), comma-separated).
-// The token is renewed by the hourly cron every 6 days and kept in KV, so it doesn't run out after 60 days.
-const IGV='https://graph.instagram.com/v22.0';
-async function igTok(env){try{const o=JSON.parse(await env.SUBS.get('ig:tok')||'null');if(o&&o.base===String(env.IG_TOKEN||'').slice(-12)&&o.t)return o.t}catch(e){}return env.IG_TOKEN||''}
-async function igGet(env,path,params){const u=new URL(IGV+path);for(const[k,v]of Object.entries(params||{}))u.searchParams.set(k,v);u.searchParams.set('access_token',await igTok(env));
-  const r=await fetch(u);const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(String((j.error&&j.error.message)||('instagram '+r.status)).slice(0,200));return j}
-async function igStats(env){
-  const me=await igGet(env,'/me',{fields:'user_id,username,name,account_type,profile_picture_url,followers_count,follows_count,media_count'});
-  const media=((await igGet(env,'/me/media',{fields:'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url',limit:'12'})).data||[]).slice(0,12);
-  for(const m of media){m.caption=String(m.caption||'').slice(0,140);m.ins={};let ins=null;
-    for(const met of ['views,reach,saved,shares,total_interactions','reach,saved,total_interactions']){try{ins=await igGet(env,'/'+m.id+'/insights',{metric:met});break}catch(e){}}
-    if(ins)for(const x of ins.data||[])m.ins[x.name]=x.values&&x.values[0]?x.values[0].value:(x.total_value||{}).value}
-  const now=Math.floor(Date.now()/1000),acct={};
-  try{const a=await igGet(env,'/me/insights',{metric:'reach,views,accounts_engaged,total_interactions',period:'day',metric_type:'total_value',since:String(now-29*86400),until:String(now)});for(const x of a.data||[])acct[x.name]=(x.total_value||{}).value}catch(e){acct.error=e.message}
-  const demo={};for(const b of ['country','city','age','gender']){try{const d=await igGet(env,'/me/insights',{metric:'follower_demographics',period:'lifetime',metric_type:'total_value',breakdown:b});
-    const rows=((((d.data||[])[0]||{}).total_value||{}).breakdowns||[])[0];demo[b]=((rows&&rows.results)||[]).map(r=>({k:(r.dimension_values||[]).join(' '),v:r.value})).sort((x,y)=>y.v-x.v).slice(0,6)}catch(e){}}
-  return{at:Date.now(),me,media,acct,demo}}
-async function igRefresh(env,now){if(!env.IG_TOKEN)return;const last=+(await env.SUBS.get('ig:ref')||0);if(now-last<6*864e5)return;await env.SUBS.put('ig:ref',String(now));
-  try{const r=await fetch('https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token='+encodeURIComponent(await igTok(env)));const j=await r.json();
-    if(j&&j.access_token)await env.SUBS.put('ig:tok',JSON.stringify({t:j.access_token,base:String(env.IG_TOKEN).slice(-12),at:now}))}catch(e){}}
+/* ---------- Instagram through Meta's Graph API (read-only) ----------
+   META_TOKEN is a system user token from your business portfolio ("never expires"), with only:
+   instagram_basic, instagram_manage_insights, pages_read_engagement, pages_show_list.
+   Free Workers allow 50 outside requests per run, so every part (and every hourly job) stays under that. */
+const GV=env=>'https://graph.facebook.com/'+(env.GRAPH_V||'v22.0');
+const KV={get:async(env,k)=>{try{return JSON.parse(await env.SUBS.get(k)||'null')}catch(e){return null}},put:(env,k,v,ttl)=>env.SUBS.put(k,JSON.stringify(v),ttl?{expirationTtl:ttl}:undefined)};
+async function g(env,path,params){const u=new URL(GV(env)+path);for(const[k,v]of Object.entries(params||{}))u.searchParams.set(k,v);u.searchParams.set('access_token',env.META_TOKEN||'');
+  const r=await fetch(u);const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(String((j.error&&j.error.message)||('meta '+r.status)).slice(0,220));return j}
+async function igId(env){if(env.IG_USER_ID)return String(env.IG_USER_ID);const c=await env.SUBS.get('meta:ig');if(c)return c;
+  const a=await g(env,'/me/accounts',{fields:'name,instagram_business_account{id,username}',limit:'25'});
+  const p=(a.data||[]).find(x=>x.instagram_business_account);if(!p)throw new Error('No Instagram account found. Check the Page is linked to Instagram and assigned to the system user.');
+  await env.SUBS.put('meta:ig',p.instagram_business_account.id,{expirationTtl:2592000});return p.instagram_business_account.id}
+async function pool(items,n,fn){const out=[];let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k])}}));return out}
+async function tryMetrics(env,id,groups,extra){for(const met of groups){try{const r=await g(env,'/'+id+'/insights',Object.assign({metric:met},extra||{}));const o={};
+  for(const x of r.data||[])o[x.name]=x.values&&x.values[0]?x.values[0].value:(x.total_value||{}).value;return o}catch(e){}}return{}}
+const rows=d=>{const b=((((d.data||[])[0]||{}).total_value||{}).breakdowns||[])[0];return((b&&b.results)||[]).map(r=>({k:(r.dimension_values||[]).join(' '),v:r.value})).sort((x,y)=>y.v-x.v).slice(0,12)};
+
+const PARTS={
+  async profile(env,ig){
+    const me=await g(env,'/'+ig,{fields:'id,username,name,biography,profile_picture_url,followers_count,follows_count,media_count'});
+    const now=Math.floor(Date.now()/1000);let acct={};
+    for(const met of ['reach,views,accounts_engaged,total_interactions,profile_views,follows_and_unfollows','reach,views,accounts_engaged,total_interactions','reach,accounts_engaged,total_interactions']){
+      try{const a=await g(env,'/'+ig+'/insights',{metric:met,period:'day',metric_type:'total_value',since:String(now-29*86400),until:String(now)});acct={};for(const x of a.data||[])acct[x.name]=(x.total_value||{}).value;break}catch(e){acct={error:e.message}}}
+    return{me,acct}},
+  async posts(env,ig){
+    const media=((await g(env,'/'+ig+'/media',{fields:'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url',limit:'18'})).data||[]).slice(0,18);
+    const FULL='views,reach,saved,shares,total_interactions,follows,profile_visits',MID='views,reach,saved,shares,total_interactions';
+    await pool(media,5,async m=>{m.caption=String(m.caption||'').slice(0,160);
+      m.ins=await tryMetrics(env,m.id,m.media_product_type==='REELS'?[MID,'reach,saved,total_interactions']:[FULL,MID])});
+    return{media}},
+  async audience(env,ig){const aud={},jobs=[];
+    for(const[name,met,extra]of[['follower','follower_demographics',{period:'lifetime'}],['engaged','engaged_audience_demographics',{period:'lifetime',timeframe:'this_month'}],['reached','reached_audience_demographics',{period:'lifetime',timeframe:'this_month'}]])
+      for(const b of ['city','country','age','gender'])jobs.push([name,met,extra,b]);
+    await pool(jobs,4,async([name,met,extra,b])=>{const o=aud[name]=aud[name]||{};try{o[b]=rows(await g(env,'/'+ig+'/insights',Object.assign({metric:met,metric_type:'total_value',breakdown:b},extra)))}catch(e){o.err=e.message}});
+    return{aud}},
+  async stories(env,ig){
+    const list=((await g(env,'/'+ig+'/stories',{fields:'id,media_type,media_product_type,permalink,timestamp,thumbnail_url,media_url',limit:'10'})).data||[]).slice(0,10);
+    await pool(list,5,async s=>{s.ins=await tryMetrics(env,s.id,['reach,views,replies,shares,total_interactions,follows,profile_visits','reach,views,replies,shares','reach,replies']);
+      try{const r=rows(await g(env,'/'+s.id+'/insights',{metric:'navigation',metric_type:'total_value',breakdown:'story_navigation_action_type'}));if(r.length)s.nav=Object.fromEntries(r.map(x=>[x.k,x.v]))}catch(e){}});
+    const hist=await KV.get(env,'ig:storyhist')||{},now=Date.now();
+    for(const s of list)hist[s.id]={id:s.id,ts:s.timestamp,type:s.media_type,perm:s.permalink,m:s.ins||{},nav:s.nav||null,at:now};
+    const keep=Object.values(hist).sort((a,b)=>String(b.ts).localeCompare(String(a.ts))).slice(0,400);await KV.put(env,'ig:storyhist',Object.fromEntries(keep.map(x=>[x.id,x])));
+    return{stories:list}}
+};
+const PART_KEYS=Object.keys(PARTS);
+async function buildPart(env,part){let rec;try{const ig=await igId(env);rec={at:Date.now(),data:await PARTS[part](env,ig)}}
+  catch(e){const old=await KV.get(env,'ig:p:'+part);rec=old?Object.assign(old,{err:String(e.message||e)}):{at:0,data:{},err:String(e.message||e)}}
+  await KV.put(env,'ig:p:'+part,rec,2592000);return rec}
+async function bundle(env){const out={at:{},err:{}};for(const p of PART_KEYS){const r=await KV.get(env,'ig:p:'+p);if(!r)continue;Object.assign(out,r.data||{});out.at[p]=r.at;if(r.err)out.err[p]=r.err}
+  const h=await KV.get(env,'ig:storyhist')||{};out.storyHist=Object.values(h).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));out.demo=out.aud&&out.aud.follower||{};return out}
+
+async function lookupUser(env,name){const ig=await igId(env);
+  const f=m=>`business_discovery.username(${name}){username,name,biography,website,profile_picture_url,followers_count,follows_count,media_count,media.limit(12){${m}}}`;
+  const lite=f('id,caption,like_count,comments_count,timestamp,media_type,permalink,media_url');let j;
+  if(await env.SUBS.get('meta:bdlite'))j=await g(env,'/'+ig,{fields:lite});
+  else try{j=await g(env,'/'+ig,{fields:f('id,caption,like_count,comments_count,timestamp,media_type,media_product_type,permalink,media_url,thumbnail_url')})}
+  catch(e){if(!/field/i.test(String(e.message)))throw e;j=await g(env,'/'+ig,{fields:lite});await env.SUBS.put('meta:bdlite','1',{expirationTtl:2592000})}const u=j.business_discovery||{};u.media=((u.media||{}).data||[]).map(m=>Object.assign(m,{caption:String(m.caption||'').slice(0,200)}));return u}
+async function tagsUsed(env){const o=await KV.get(env,'ig:tagsused')||{},cut=Date.now()-7*864e5;for(const k of Object.keys(o))if(o[k]<cut)delete o[k];return o}
+async function lookupTag(env,tag){const ig=await igId(env),used=await tagsUsed(env);
+  if(!used[tag]&&Object.keys(used).length>=30)throw Object.assign(new Error('tag limit'),{code:429});
+  let id=await env.SUBS.get('ig:tagid:'+tag);
+  if(!id){const s=await g(env,'/ig_hashtag_search',{user_id:ig,q:tag});id=((s.data||[])[0]||{}).id;if(!id)throw new Error('Hashtag not found');await env.SUBS.put('ig:tagid:'+tag,id)}
+  if(!used[tag]){used[tag]=Date.now();await KV.put(env,'ig:tagsused',used)}
+  const fields='id,caption,media_type,like_count,comments_count,permalink,timestamp,media_url';
+  const get=async e=>{try{return((await g(env,'/'+id+'/'+e,{user_id:ig,fields,limit:'12'})).data||[]).map(m=>Object.assign(m,{caption:String(m.caption||'').slice(0,200)}))}catch(x){return[]}};
+  const[top,recent]=await Promise.all([get('top_media'),get('recent_media')]);return{tag,top,recent,left:30-Object.keys(used).length}}
+
+async function cached(env,key,fresh,maxAge,fn){const hit=await KV.get(env,key);if(hit&&Date.now()-hit.at<(fresh?10*6e4:maxAge))return hit;
+  try{const rec={at:Date.now(),data:await fn()};await KV.put(env,key,rec,2592000);return rec}catch(e){if(e.code===429)throw e;if(hit)return Object.assign(hit,{err:String(e.message||e)});throw e}}
+
+async function hourly(env,t){if(!env.META_TOKEN)return;const h=new Date(t+3*36e5).getUTCHours();
+  if(h<3||h>6)await buildPart(env,'stories');
+  if(h===3){await buildPart(env,'profile');await buildPart(env,'posts')}
+  if(h===4)await buildPart(env,'audience');
+  const w=await KV.get(env,'ig:watch')||{};
+  if(h===5)for(const u of(w.users||[]).slice(0,20)){try{await cached(env,'ig:u:'+u,true,0,()=>lookupUser(env,u))}catch(e){}}
+  if(h===6)for(const tg of(w.tags||[]).slice(0,10)){try{await cached(env,'ig:t:'+tg,true,0,()=>lookupTag(env,tg))}catch(e){}}}
 
 export default{
   async fetch(req,env){
     const c=cors(env);
     if(req.method==='OPTIONS')return new Response(null,{headers:c});
-    const path=new URL(req.url).pathname;
-    const gm=path.match(/^\/ig\/([A-Za-z0-9_-]{24,64})$/);
-    if(gm&&req.method==='GET'){
-      const jh={...c,'content-type':'application/json','cache-control':'no-store'};
-      if(!env.IG_TOKEN)return new Response('{"error":"no token"}',{status:503,headers:jh});
-      if(!String(env.IG_CODE||'').split(',').map(x=>x.trim()).filter(Boolean).includes(gm[1]))return new Response('{"error":"code"}',{status:403,headers:jh});
-      const fresh=new URL(req.url).searchParams.get('fresh')==='1',hit=await env.SUBS.get('ig:cache');
-      if(hit){const age=Date.now()-(JSON.parse(hit).at||0);if(age<(fresh?10*6e4:3*36e5))return new Response(hit,{headers:jh})}
-      try{const out=JSON.stringify(await igStats(env));await env.SUBS.put('ig:cache',out,{expirationTtl:1209600});return new Response(out,{headers:jh})}
-      catch(e){if(hit)return new Response(hit,{headers:jh});return new Response(JSON.stringify({error:String(e.message||e)}),{status:502,headers:jh})}
+    const url=new URL(req.url),path=url.pathname,fresh=url.searchParams.get('fresh')==='1';
+    const gm=path.match(/^\/ig\/([A-Za-z0-9_-]{24,64})(?:\/(user|tag|tags|watch)(?:\/([A-Za-z0-9._]{1,60}))?)?$/);
+    if(gm){
+      const jh={...c,'content-type':'application/json','cache-control':'no-store'},J=(o,s)=>new Response(JSON.stringify(o),{status:s||200,headers:jh});
+      if(!env.META_TOKEN)return J({error:'no token'},503);
+      if(!String(env.IG_CODE||'').split(',').map(x=>x.trim()).filter(Boolean).includes(gm[1]))return J({error:'code'},403);
+      const kind=gm[2]||'',arg=String(gm[3]||'').toLowerCase();
+      try{
+        if(kind==='watch'){if(req.method!=='POST')return J({error:'method'},405);const b=await req.json().catch(()=>({}));
+          const clean=(a,re)=>[...new Set((Array.isArray(a)?a:[]).map(x=>String(x).toLowerCase().replace(/^[@#]/,'')).filter(x=>re.test(x)))].slice(0,30);
+          await KV.put(env,'ig:watch',{users:clean(b.users,/^[a-z0-9._]{1,30}$/),tags:clean(b.tags,/^[a-z0-9_]{1,60}$/),at:Date.now()});return J({ok:true})}
+        if(req.method!=='GET')return J({error:'method'},405);
+        if(kind==='user'){if(!/^[a-z0-9._]{1,30}$/.test(arg))return J({error:'username'},400);return J(await cached(env,'ig:u:'+arg,fresh,6*36e5,()=>lookupUser(env,arg)))}
+        if(kind==='tag'){if(!/^[a-z0-9_]{1,60}$/.test(arg))return J({error:'hashtag'},400);return J(await cached(env,'ig:t:'+arg,fresh,6*36e5,()=>lookupTag(env,arg)))}
+        if(kind==='tags'){const u=await tagsUsed(env);return J({left:30-Object.keys(u).length,used:Object.keys(u)})}
+        const part=url.searchParams.get('part')||'';
+        if(PART_KEYS.includes(part)){const old=await KV.get(env,'ig:p:'+part);if(!old||!old.at||Date.now()-old.at>(fresh?10*6e4:6*36e5))await buildPart(env,part)}
+        else for(const p of ['profile','posts']){const old=await KV.get(env,'ig:p:'+p);if(!old||!old.at)await buildPart(env,p)}
+        return J(await bundle(env));
+      }catch(e){return J({error:String(e.message||e)},e.code===429?429:502)}
     }
     const am=path.match(/^\/ai\/([A-Za-z0-9_-]{24,64})$/);
     if(am&&req.method==='POST'){
@@ -66,7 +138,7 @@ export default{
       // City Boi extras: one small photo (base64 JPEG) and Google Search with sources. Gemini only.
       const img=typeof b.image==='string'&&b.image.length<=350000&&/^[A-Za-z0-9+/=]+$/.test(b.image)?b.image:'',search=!!b.search;
       const system=String(b.system||'').slice(0,6000),max=Math.min(Math.max(+b.max||800,100),1500);
-      const msgs=(Array.isArray(b.messages)?b.messages:[]).slice(-12).map(m=>({role:m&&m.role==='assistant'?'assistant':'user',content:String((m&&m.content)||'').slice(0,6000)})).filter(m=>m.content);
+      const msgs=(Array.isArray(b.messages)?b.messages:[]).slice(-12).map(m=>({role:m&&m.role==='assistant'?'assistant':'user',content:String((m&&m.content)||'').slice(0,12000)})).filter(m=>m.content);
       if(!msgs.length)return new Response('{"error":"empty"}',{status:400,headers:jh});
       const day=new Date(Date.now()+3*36e5).toISOString().slice(0,10),qk='q:'+am[1]+':'+day,n=+(await env.SUBS.get(qk)||0);
       if(n>=(+env.AI_DAILY||80))return new Response('{"error":"daily limit"}',{status:429,headers:jh});
@@ -79,5 +151,5 @@ export default{
     }
     return new Response('City Boi worker ok',{headers:c});
   },
-  async scheduled(ev,env){try{await igRefresh(env,ev.scheduledTime||Date.now())}catch(e){}}
+  async scheduled(ev,env,ctx){ctx.waitUntil(hourly(env,ev.scheduledTime||Date.now()).catch(()=>{}))}
 };
