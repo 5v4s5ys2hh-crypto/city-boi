@@ -67,3 +67,71 @@ function vByLight(){
 const _vBCam=vBCam;
 vBCam=function(){return vByLight()+_vBCam()};
 Object.assign(A,{ctPick(v){ctOn=+v||0;try{localStorage.setItem(KEY+'.ct',ctOn)}catch(e){}render(true)}});
+
+/* Photo recipes: real SX740 photos with the exact settings under them.
+   The settings come from creators' posts Faisal sent. The photos are NOT in this public code:
+   he adds each screenshot from his own Photos, and it stays on his phone (and his own Drive backup). */
+Object.assign(WORDS.en,{
+ recipes:'Photo recipes',rcHelp:'Tap a photo box and pick the screenshot from your Photos. It stays on your phone and in your own backup.',
+ rcAdd:'Add a recipe',rcName:'What is it? (e.g. Kasbah at sunset)',rcSet:'Settings (e.g. P · ISO 100 · Vivid · Daylight WB · +2/3)',rcBy:'From (e.g. @name on TikTok)',
+ rcView:'See big',rcPhoto:'Add the photo',rcGuess:'my guess',lookT:'Where to look',
+ wbA:'Auto WB',wbD:'Daylight WB',wbC:'Cloudy WB',viv:'Vivid',fOn:'Flash on',fOff:'Flash off',exp:'Exposure'
+});
+Object.assign(WORDS.ar,{
+ recipes:'وصفات الصور',rcHelp:'اضغط مربع الصورة واختر السكرين شوت من الصور. تبقى في جوالك ونسختك الاحتياطية بس.',
+ rcAdd:'أضف وصفة',rcName:'وش هي؟ (مثلاً قصبة وقت الغروب)',rcSet:'الإعدادات (مثلاً P · ISO 100 · Vivid · Daylight WB · +2/3)',rcBy:'من (مثلاً ‎@name‎ على تيك توك)',
+ rcView:'كبّر',rcPhoto:'أضف الصورة',rcGuess:'تخميني',lookT:'وين تطالع',
+ wbA:'توازن أبيض تلقائي',wbD:'توازن Daylight',wbC:'توازن Cloudy',viv:'Vivid',fOn:'الفلاش شغال',fOff:'الفلاش طافي',exp:'التعريض'
+});
+
+const SH={en:'sharon on TikTok (IG stillintransitclub), Canon SX740 HS',ar:'sharon على تيك توك (IG stillintransitclub)، كانون SX740 HS'};
+const AR={en:'arianainchima on TikTok, Canon SX740 HS',ar:'arianainchima على تيك توك، كانون SX740 HS'};
+// s: settings as [key or literal]; g: items that are my reading/guess
+const RC={
+ 'seed-rc1':{t:{en:'Bright sun, you in the shot (flash on)',ar:'شمس قوية وأنت في الصورة (فلاش شغال)'},s:['P','ISO 100','viv','wbA','exp 0','fOn'],by:SH,
+  why:{en:'The flash fills the shadows on your face in hard sun. Good for outfit shots outside.',ar:'الفلاش يفتّح ظلال الوجه في الشمس القوية. ممتاز لصور اللبس برا.'}},
+ 'seed-rc2':{t:{en:'Sunny view, true colours',ar:'منظر مشمس بألوان حقيقية'},s:['P','ISO 100','viv','wbD','exp 0','fOff'],by:SH},
+ 'seed-rc3':{t:{en:'Golden light on a wall',ar:'ضوء ذهبي على جدار'},s:['P','ISO 100','viv','wbD','exp +2/3'],by:SH,
+  why:{en:'Brighter than normal (+2/3) so the warm wall glows.',ar:'أفتح من العادي (+2/3) عشان الجدار الدافي يلمع.'}},
+ 'seed-rc4':{t:{en:'Walking shot, deep blue sky',ar:'لقطة مشي وسما زرقا غامقة'},s:['P','ISO 100','viv','wbC','exp −2/3'],by:SH,
+  why:{en:'Darker (−2/3) makes the sky deep blue; Cloudy WB keeps it warm.',ar:'الغامق (−2/3) يخلي السما زرقا غامقة؛ Cloudy يخليها دافية.'}},
+ 'seed-rc5':{t:{en:'Rich colours, wide view',ar:'ألوان غنية ومنظر واسع'},s:['P','ISO 100','viv','wbC','exp −2/3'],by:SH},
+ 'seed-rc6':{t:{en:'Indoors, sun through the window',ar:'داخلي مع شمس من الشباك'},s:['P','ISO 100','viv','wbD','exp 0'],by:SH},
+ 'seed-rc7':{t:{en:'Detail on a table, bright day',ar:'تفاصيل على طاولة، نهار'},s:['P','ISO 100','viv','wbA','exp 0'],by:SH},
+ 'seed-rc8':{t:{en:'Evening portrait, flash look',ar:'بورتريه مسائي، لوك الفلاش'},s:['M','1/1600','f/3.5','ISO 100','wbC','viv','fOn'],g:['wbC','viv','fOn'],by:AR,
+  why:{en:'Read from her camera screen. Very fast shutter makes the background go dark, the flash keeps you bright. Cloudy, Vivid and flash are my reading of the small icons.',ar:'قريتها من شاشة كاميرتها. الغالق السريع مرة يغمّق الخلفية، والفلاش يخليك واضح. Cloudy وVivid والفلاش قراءتي للأيقونات الصغيرة.'}}
+};
+if(!Array.isArray(S.recipes))S.recipes=[];
+if(!S.recipes.length&&!S.del['seed-rc1'])S.recipes=Object.keys(RC).map(id=>({id,seed:1,img:''}));
+const rcTok=k=>WORDS.en[k]?T(k):k.startsWith('exp ')?T('exp')+' '+k.slice(4):k;
+
+function rcCard(r){const d=RC[r.id];
+ const ph=`<label class="photo rph">${r.img?`<img src="${r.img}" alt="">`:`<span>＋ ${esc(T('rcPhoto'))}</span>`}<input type="file" accept="image/*" data-rimg="${r.id}" hidden></label>`;
+ const del=`<button class="x" data-act="rcDel" data-v="${r.id}" aria-label="${esc(T('del'))}">✕</button>`;
+ if(d){const chips=d.s.map(k=>`<span class="rtag${(d.g||[]).includes(k)?' g':''}" dir="auto">${esc(rcTok(k))}${(d.g||[]).includes(k)?' *':''}</span>`).join('');
+  return `<div class="card lazy rcp">${ph}<div class="sp"><div class="row"><div class="tt sp" dir="auto">${esc(L(d.t))}</div>${del}</div>
+  <div class="rtags">${chips}</div>${d.why?`<p class="help" style="margin:8px 0 0">${esc(L(d.why))}</p>`:''}${d.g?`<p class="help" style="margin:4px 0 0">* ${esc(T('rcGuess'))}</p>`:''}
+  <p class="help rby" dir="auto">${esc(L(d.by))}</p>${r.img?`<button class="btn sm" data-act="rcView" data-v="${r.id}">${esc(T('rcView'))}</button>`:''}</div></div>`}
+ return `<div class="card lazy rcp">${ph}<div class="sp"><div class="row"><div class="sp">${inp('recipes.'+r.id+'.name',r.name||'',T('rcName'))}</div>${del}</div>
+  ${inp('recipes.'+r.id+'.set',r.set||'',T('rcSet'))}${inp('recipes.'+r.id+'.by',r.by||'',T('rcBy'))}${r.img?`<button class="btn sm" data-act="rcView" data-v="${r.id}">${esc(T('rcView'))}</button>`:''}</div></div>`}
+
+const LOOK={en:'Someone shooting you: look at the edge of the lens, not straight into its middle.\nSelfie with the screen flipped up: look at the lens, not at yourself on the screen.\nSelfie with a friend: look a little higher, at the top of the camera.\nMirror selfie: look at the mirror, not at the camera.',
+ ar:'أحد يصورك: طالع طرف العدسة، مو نصها على طول.\nسيلفي والشاشة مقلوبة لفوق: طالع العدسة، مو نفسك في الشاشة.\nسيلفي مع خويك: طالع أعلى شوي، فوق الكاميرا.\nسيلفي المراية: طالع المراية، مو الكاميرا.'};
+const LOOKBY={en:'From user09923 on TikTok (shown on a Canon G7X; your SX740’s front looks different, so the idea is what counts).',ar:'من user09923 على تيك توك (على كانون G7X؛ واجهة SX740 مختلفة، فالفكرة هي المهمة).'};
+
+function vRecipes(){
+ return `<span class="lbl" style="margin-top:18px">${esc(T('recipes'))}</span><div class="help" style="margin:2px 0 8px">${esc(T('rcHelp'))}</div>
+ ${S.recipes.map(rcCard).join('')}<button class="btn" data-act="rcNew">＋ ${esc(T('rcAdd'))}</button>
+ <span class="lbl" style="margin-top:18px">${esc(T('lookT'))}</span><div class="card tile t-lilac"><pre class="body" dir="auto" style="margin:0">${esc(L(LOOK))}</pre><p class="help" style="margin:10px 0 0">${esc(L(LOOKBY))}</p></div>`}
+
+const _vBCam2=vBCam;
+vBCam=function(){const h=_vBCam2(),i=h.indexOf('<div class="note">');return i<0?h+vRecipes():h.slice(0,i)+vRecipes()+h.slice(i)};
+Object.assign(A,{
+ rcNew(){add('recipes',{name:'',set:'',by:'',img:''});render(1)},
+ rcDel(v){sureDel('recipes',v)},
+ rcView(v){const r=find('recipes',v);if(!r||!r.img)return;const d=RC[v];$('sheet').innerHTML=sheet(d?L(d.t):(r.name||T('recipes')),`<img class="rbig" src="${r.img}" alt="">`)}
+});
+// bigger than other photos (900px) so "See big" is sharp; about 100 KB each
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.rimg||!t.files||!t.files[0])return;const r=find('recipes',t.dataset.rimg);if(!r)return;
+ const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  r.img=c.toDataURL('image/jpeg',.8);touch(r);save();render(1)};im.src=fr.result};fr.readAsDataURL(t.files[0])});
