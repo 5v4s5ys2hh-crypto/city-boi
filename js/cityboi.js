@@ -4,7 +4,7 @@
 
 Object.assign(WORDS.en,{
  bToday:'Today',bCaps:'Captions',bPoses:'Poses',bCam:'Camera',
- dailyPrompt:'Today’s City Boi prompt',challenge:'Today’s challenge',didIt:'I did it',didItDone:'Done ✓',another:'Another one',streak:'challenges done',
+ dailyPrompt:'Today’s City Boi prompt',challenge:'Today’s challenge',didIt:'I did it',didItDone:'Done ✓',another:'Another one',streak:'Challenges done',
  outfitPick:'Outfit pick',rules:'City Boi’s rules',
  mood:'Mood',english:'English',arabic:'Arabic',shuffle:'Shuffle',saveCap:'Save to Captions',savedCap:'Saved to Content → Captions',bio:'Bio ideas',tags:'Hashtags',
  own:'You already own',toAdd:'Poses to add',look:'Look',feel:'Mood',shotLists:'Shot lists',
@@ -113,9 +113,9 @@ function vCity(){
  <div class="chips sticky">${chips}</div>${({today:vBToday,caps:vBCaps,poses:vBPoses,cam:vBCam})[bsub]()}`}
 
 function vBToday(){const d=ds(new Date()),done=!!(S.cb.done&&S.cb.done[d]&&chOff===0),n=Object.keys(S.cb.done||{}).length;
- return `<div class="card tile t-butter"><span class="lbl">${esc(T('dailyPrompt'))}</span><div class="big">${esc(L(pickD(DAILY)))}</div></div>
+ return `<div class="card tile t-butter tilt" data-act="tiltOn"><span class="lbl">${esc(T('dailyPrompt'))}</span><div class="big">${esc(L(pickD(DAILY)))}</div><div class="help" style="margin:6px 0 0">${esc(T('tiltHint'))}</div></div>
  <div class="card tile t-pink"><span class="lbl">${esc(T('challenge'))}</span><div class="big2">${esc(L(pickD(CHAL,chOff*7)))}</div>
-  <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-act="chDone">${esc(done?T('didItDone'):T('didIt'))}</button><button class="btn alt sm" data-act="chNext">${esc(T('another'))}</button><span class="sp"></span><span class="help" style="margin:0">${n} ${esc(T('streak'))}</span></div></div>
+  <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-act="chDone">${esc(done?T('didItDone'):T('didIt'))}</button><button class="btn alt sm" data-act="chNext">${esc(T('another'))}</button><span class="sp"></span><span class="help" style="margin:0">${esc(T('streak'))}: ${n}</span></div></div>
  <div class="card tile t-mint"><span class="lbl">${esc(T('outfitPick'))}</span><div class="big2">${esc(L(pickD(COMBOS)))}</div></div>
  <div class="card tile t-lilac"><span class="lbl">${esc(T('rules'))}</span><ul class="soon">${RULES.map(r=>`<li>${esc(L(r))}</li>`).join('')}</ul></div>`}
 
@@ -128,12 +128,12 @@ function vBCaps(){const lang=capLang||S.lang,list=CAPS[mood][lang]||CAPS[mood].e
  <div class="card tile t-lilac"><span class="lbl">${esc(T('bio'))}</span>${BIOS.map(b=>`<div class="brow"><span class="sp" dir="auto">${esc(L(b))}</span><button class="btn alt xs" data-act="capLineCopy" data-v="${esc(L(b))}">${esc(T('copy'))}</button></div>`).join('')}</div>
  ${promptBtn('captions')}`}
 
-function vBPoses(){const card=(p,tint)=>`<div class="pose lazy"><div class="tt" dir="auto">${esc(L(p.n))}</div><div class="help" style="margin:2px 0 0">${esc(T('look'))}: ${esc(L(LOOKW[p.l]))} · ${esc(T('feel'))}: ${esc(L(p.m))}</div></div>`;
+function vBPoses(){const card=(p,tint)=>`<div class="pose lazy">${poseArt(POSEKEY[p.n.en])}<div class="sp"><div class="tt" dir="auto">${esc(L(p.n))}</div><div class="help" style="margin:2px 0 0">${esc(T('look'))}: ${esc(L(LOOKW[p.l]))} · ${esc(T('feel'))}: ${esc(L(p.m))}</div></div></div>`;
  return `<span class="lbl" style="margin-top:14px">${esc(T('own'))}</span><div class="card tile t-mint">${POSES.own.map(p=>card(p)).join('')}</div>
  <span class="lbl" style="margin-top:18px">${esc(T('toAdd'))}</span><div class="card">${POSES.add.map(p=>card(p)).join('')}</div>
  <span class="lbl" style="margin-top:18px">${esc(T('shotLists'))}</span>${SHOTS.map((s,i)=>`<div class="card${i%2?'':' tile t-butter'}"><div class="st">${esc(L(s[0]))}</div><pre class="body" dir="auto">${esc(L(s[1]))}</pre></div>`).join('')}`}
 
-function vBCam(){return `<div class="note">${esc(T('camNote'))}</div>`+CAM.map((c,i)=>`<div class="card lazy${i<3?' tile t-'+['butter','pink','lilac'][i]:''}"><div class="st">${esc(L(c.t))}</div><pre class="body" dir="auto">${esc(L(c.s))}</pre></div>`).join('')}
+function vBCam(){return `<div class="note">${esc(T('camNote'))}</div>`+CAM.map((c,i)=>`<div class="card lazy${i<3?' tile t-'+['butter','pink','lilac'][i]:''}"><div class="camh">${camArt(i)}<div class="st sp">${esc(L(c.t))}</div></div><pre class="body" dir="auto">${esc(L(c.s))}</pre></div>`).join('')}
 
 VIEWS.cityboi=vCity;
 

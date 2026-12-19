@@ -178,13 +178,15 @@ function vFace(){const f=faceShape(),a=shapeAdvice();
  const q=(n,key,opts)=>`<span class="lbl" style="margin-top:16px">${esc(T(key))}</span><div class="opts">${opts.map(o=>`<button class="chip sm${faceQ&&faceQ[n]===o[0]?' on':''}" data-act="faceA" data-v="${n}:${o[0]}">${esc(T(o[1]))}</button>`).join('')}</div>`;
  const quiz=faceQ?`<div class="card">${q(0,'q1',[['forehead','aForehead'],['cheek','aCheek'],['jaw','aJaw'],['same','aSame']])}${q(1,'q2',[['longer','aLonger'],['equal','aEqual']])}${q(2,'q3',[['soft','aSoft'],['sharp','aSharp'],['point','aPoint']])}
   <button class="btn wide" data-act="faceSave" ${faceQ.every(Boolean)?'':'disabled'}>${esc(T('save'))}</button></div>`:'';
- return `${guide(T('yourShape'),`<div class="big2">${esc(L(a.n))}</div>${f?'':`<div class="help">${esc(T('notChecked'))}</div>`}`,'mint')}
+ const mine=f?[f]:GUESS;
+ return `<div class="card tile t-mint"><span class="lbl">${esc(T('yourShape'))}</span><div class="facehero">${faceArt(f||'oval',1)}<div class="sp"><div class="big2">${esc(L(a.n))}</div>${f?'':`<div class="help">${esc(T('notChecked'))}</div>`}</div></div></div>
+ <div class="card"><span class="lbl">${esc(T('sixShapes'))}</span><div class="help">${esc(T('shapesHint'))}</div><div class="faces">${Object.keys(SHAPES).map(k=>`<div class="fc${mine.includes(k)?' on':''}">${faceArt(k)}<span>${esc(L(SHAPES[k].n))}</span></div>`).join('')}</div></div>
  ${faceQ?'':`<div class="card"><span class="lbl">${esc(T('faceCheck'))}</span><div class="help">${esc(T('faceHow'))}</div><button class="btn" data-act="faceStart">${esc(f?T('redo'):T('faceCheck'))}</button></div>`}${quiz}
  ${guide(T('means'),esc(L(a.m)))}${guide(T('suits')+' · '+T('lGlass'),esc(L(a.g)))}${guide(T('avoid'),esc(L(a.x)))}${guide(T('hair'),esc(L(a.h)))}${guide(T('caps'),esc(L(a.c)))}`}
 
 function vGlass(){const a=shapeAdvice();
  const frames=S.frames.map(f=>`<div class="frame lazy"><label class="photo">${f.img?`<img src="${f.img}" alt="">`:`<span>＋ ${esc(T('addPhoto'))}</span>`}<input type="file" accept="image/*" data-img="frames.${f.id}" hidden></label><div class="sp">${inp('frames.'+f.id+'.name',f.name,T('frameName'))}${inp('frames.'+f.id+'.link',f.link,T('link'),'url')}</div><button class="x" data-act="frameDel" data-v="${f.id}" aria-label="${esc(T('del'))}">✕</button></div>`).join('');
- return `${guide(T('sun')+' · '+T('suits'),esc(L(a.g)),'mint')}${guide(T('avoid'),esc(L(a.x)))}${guide(T('lensCols'),esc(L(LENS)))}${guide(T('rx'),esc(L(RX)))}
+ return `${guide(T('sun')+' · '+T('suits'),esc(L(a.g)),'mint')}${glassGrid()}${guide(T('avoid'),esc(L(a.x)))}${guide(T('lensCols'),esc(L(LENS)))}${guide(T('rx'),esc(L(RX)))}
  <span class="lbl" style="margin-top:18px">${esc(T('savedFrames'))}</span>${frames?`<div class="card">${frames}</div>`:empty(T('noFrames'))}<button class="btn alt wide" data-act="frameNew">+ ${esc(T('addFrame'))}</button>`}
 
 function vJew(){return `${guide(T('metalTitle'),`<div class="big2">${esc(T('metalIs'))}</div>`,'lilac')}`+JEW.map(([k,d])=>guide(T(k),esc(L(d)),k==='howMuch'?'butter':'')).join('')}

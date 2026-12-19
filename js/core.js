@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi shares a web address with Big Plans, so every key here starts with "cityboi_". */
-const APP_VERSION='3.0';          // keep in step with V in sw.js
+const APP_VERSION='3.1';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -63,7 +63,7 @@ function applyTheme(){const r=document.documentElement;r.dataset.t=S.theme;
 function renderNav(){const G=window.PlannerGlass,n=$('nav'),p=$('navp');
  if(G){p.hidden=true;n.hidden=false;G.nav(n,TABS.map(t=>({value:t[0],label:T(t[0]),icon:t[1]})),tab,v=>A.tab(v));return}
  n.hidden=true;p.hidden=false;p.innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}" aria-label="${esc(T(t[0]))}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[1]}</svg><span>${esc(T(t[0]))}</span></button>`).join('')}
-function render(keep){const y=scrollY;applyTheme();renderNav();$('app').innerHTML=VIEWS[tab]();$('app').dataset.anim=keep?'0':'1';scrollTo(0,keep?y:0)}
+function render(keep){const y=scrollY;applyTheme();renderNav();$('app').innerHTML=VIEWS[tab]();$('app').dataset.anim=keep?'0':(window.slideDir>0?'n':window.slideDir<0?'p':'1');window.slideDir=0;scrollTo(0,keep?y:0)}
 
 /* ---------- settings ---------- */
 function seg(act,cur,opts){return`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?'on':''}" data-act="${act}" data-v="${o[0]}">${esc(o[1])}</button>`).join('')}</div>`}
