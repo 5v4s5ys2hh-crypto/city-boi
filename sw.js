@@ -1,6 +1,6 @@
 /* City Boi offline cache. Big Plans lives at the same web address and has its own caches:
    only caches whose names start with "cityboi-" are ever touched here. */
-const V='cityboi-v6.2';
+const V='cityboi-v6.3';
 const CORE=['./','./index.html','./js/i18n.js','./js/core.js','./js/drive.js','./js/content.js','./js/looks.js','./js/cityboi.js','./js/art.js','./js/agencies.js','./js/ai.js','./js/stats.js','./js/shop.js','./js/camtips.js','./js/camera2.js','./js/capwriter.js','./js/radar.js','./manifest.webmanifest',
  './glass/dist/glass.js','./glass/dist/glass.css',
  './fonts/inter.woff2','./fonts/instrument-serif.woff2','./fonts/instrument-serif-italic.woff2','./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-600.woff2',

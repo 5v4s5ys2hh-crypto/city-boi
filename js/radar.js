@@ -11,7 +11,7 @@ Object.assign(WORDS.en,{
  wMakeReport:'✦ Make new report',wNoReport:'Your first report is made automatically once you add a few creators or hashtags. Or tap the button.',wOlder:'Earlier reports',
  wNeedList:'Add at least one creator or hashtag first.',
  dIdeas:'Daily post ideas',dNew:'↻ New ideas',dStarred:'★ Saved ideas',dNoStars:'Tap ☆ on an idea to save it here.',dHook:'Hook',dCap:'Caption',dWhy:'Why',
- dSaved:'Saved ★',wSaved:'Saved captions',swNone:'Tap ☆ under any creator’s or hashtag’s caption to save it here. The caption writer uses them as inspiration only, never copies them.',swSaved:'Caption saved ★',swPat:'✦ Caption patterns',swNeed:'Save at least 3 captions first.',open:'Open',newPost:'New',youEng:'You',mIdeas:'Ideas',mScripts:'Scripts',mEdits:'Edits',mWeek:'This week',myNums:'My numbers',myOpen:'My stats',thisDevice:'This device',devHome:'Home Screen app',devSafari:'Safari',devNote:'Safari and the Home Screen app keep separate settings and device codes. Add each code you use to IG_CODE, separated by commas.',dUnsaved:'Removed',dToIdeas:'Added to Content → Ideas',dSee:'See all',dFallback:'Ready-made ideas for today.',dSure:'Remove this saved idea?'
+ dSaved:'Saved ★',wSaved:'Saved captions',swNone:'Tap ☆ under any creator’s or hashtag’s caption to save it here. The caption writer uses them as inspiration only, never copies them.',swSaved:'Caption saved ★',swPat:'✦ Caption patterns',swNeed:'Save at least 3 captions first.',open:'Open',newPost:'New',youEng:'You',mIdeas:'Ideas',hwTitle:'Watchlist',hwOpen:'Open',hwEmpty:'Add creators to see their new posts and captions here, and get a weekly trend report.',hwAdd:'Add a creator',hwNew:'new posts',hwNone:'No new posts since you last looked.',hwReport:'This week’s report',hwRead:'Read all',mScripts:'Scripts',mEdits:'Edits',mWeek:'This week',myNums:'My numbers',myOpen:'My stats',thisDevice:'This device',devHome:'Home Screen app',devSafari:'Safari',devNote:'Safari and the Home Screen app keep separate settings and device codes. Add each code you use to IG_CODE, separated by commas.',dUnsaved:'Removed',dToIdeas:'Added to Content → Ideas',dSee:'See all',dFallback:'Ready-made ideas for today.',dSure:'Remove this saved idea?'
 });
 Object.assign(WORDS.ar,{
  aWatch:'قائمة المتابعة',wCreators:'صناع محتوى',wTags:'هاشتاقات',wReport:'تقرير الترند الأسبوعي',
@@ -22,7 +22,7 @@ Object.assign(WORDS.ar,{
  wMakeReport:'✦ سوّ تقرير جديد',wNoReport:'أول تقرير يتسوى تلقائياً لما تضيف كم صانع محتوى أو هاشتاق. أو اضغط الزر.',wOlder:'تقارير قبل',
  wNeedList:'أضف صانع محتوى أو هاشتاق أول.',
  dIdeas:'أفكار بوستات اليوم',dNew:'↻ أفكار جديدة',dStarred:'★ أفكار محفوظة',dNoStars:'اضغط ☆ على أي فكرة عشان تنحفظ هنا.',dHook:'الهوك',dCap:'الكابشن',dWhy:'ليش',
- dSaved:'انحفظت ★',wSaved:'كابشنات محفوظة',swNone:'اضغط ☆ تحت كابشن أي صانع محتوى أو هاشتاق عشان ينحفظ هنا. كاتب الكابشن يستلهم منها بس، ما ينسخها.',swSaved:'انحفظ الكابشن ★',swPat:'✦ أنماط الكابشنات',swNeed:'احفظ ٣ كابشنات على الأقل أول.',open:'افتح',newPost:'جديد',youEng:'أنت',mIdeas:'أفكار',mScripts:'سكربتات',mEdits:'مونتاج',mWeek:'هالأسبوع',myNums:'أرقامي',myOpen:'أرقامي',thisDevice:'هالجهاز',devHome:'تطبيق الشاشة الرئيسية',devSafari:'سفاري',devNote:'سفاري وتطبيق الشاشة الرئيسية لكل واحد إعداداته ورمزه. أضف كل رمز تستخدمه في IG_CODE بينهم فاصلة.',dUnsaved:'انشالت',dToIdeas:'انضافت للمحتوى ← الأفكار',dSee:'شوف الكل',dFallback:'أفكار جاهزة لليوم.',dSure:'تشيل هالفكرة المحفوظة؟'
+ dSaved:'انحفظت ★',wSaved:'كابشنات محفوظة',swNone:'اضغط ☆ تحت كابشن أي صانع محتوى أو هاشتاق عشان ينحفظ هنا. كاتب الكابشن يستلهم منها بس، ما ينسخها.',swSaved:'انحفظ الكابشن ★',swPat:'✦ أنماط الكابشنات',swNeed:'احفظ ٣ كابشنات على الأقل أول.',open:'افتح',newPost:'جديد',youEng:'أنت',mIdeas:'أفكار',hwTitle:'قائمة المتابعة',hwOpen:'افتح',hwEmpty:'أضف صناع محتوى عشان تشوف بوستاتهم الجديدة وكابشناتهم هنا، وتجيك تقرير ترند أسبوعي.',hwAdd:'أضف صانع محتوى',hwNew:'بوست جديد',hwNone:'ما فيه بوستات جديدة من آخر مرة شفت.',hwReport:'تقرير هالأسبوع',hwRead:'اقرأ الكل',mScripts:'سكربتات',mEdits:'مونتاج',mWeek:'هالأسبوع',myNums:'أرقامي',myOpen:'أرقامي',thisDevice:'هالجهاز',devHome:'تطبيق الشاشة الرئيسية',devSafari:'سفاري',devNote:'سفاري وتطبيق الشاشة الرئيسية لكل واحد إعداداته ورمزه. أضف كل رمز تستخدمه في IG_CODE بينهم فاصلة.',dUnsaved:'انشالت',dToIdeas:'انضافت للمحتوى ← الأفكار',dSee:'شوف الكل',dFallback:'أفكار جاهزة لليوم.',dSure:'تشيل هالفكرة المحفوظة؟'
 });
 ['watch','tags','reports','ideaStars','swipes'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
 
@@ -166,10 +166,21 @@ function myNums(){const d=IG.get();if(!d||!d.me)return'';const c=igCalc(d),g=gro
  <div class="row" style="gap:10px;align-items:baseline;margin-top:6px"><div class="bignum" style="margin:0">${nf(c.f)}</div><span class="help" style="margin:0">${esc(T('followers'))} ${sg}</span></div>
  <div class="myn kpis" style="margin-top:10px">${[[c.eng,'engRate',pct],[c.av,'avgViews',nf],[c.save,'saveRate',pct]].map(x=>`<div><b>${x[0]==null?'–':x[2](x[0])}</b><span>${esc(T(x[1]))}</span></div>`).join('')}</div></div>`}
 
+/* ---------- Home: Watchlist card (new posts since you last opened Watchlist, and the weekly report) ---------- */
+function homeWatch(){const go=`<button class="link" data-act="goWatch" data-v="creators">${esc(T('hwOpen'))} →</button>`;
+ if(!S.watch.length)return `<div class="card tile t-lilac"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('hwTitle'))}</span></div><div class="help" style="margin:6px 0 10px">${esc(T('hwEmpty'))}</div><button class="btn sm" data-act="goWatch" data-v="creators">＋ ${esc(T('hwAdd'))}</button></div>`;
+ const c=WL.get(),fresh=[];
+ for(const w of S.watch){const d=(c.u[w.u]||{}).data||{},seen=WSEEN0[w.u]||0;if(!seen)continue;for(const m of d.media||[])if(Date.parse(m.timestamp)>seen)fresh.push([w.u,m])}
+ fresh.sort((a,b)=>Date.parse(b[1].timestamp)-Date.parse(a[1].timestamp));
+ const rep=S.reports[0],repLines=rep?String(rep.text).split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3):[];
+ return `<div class="card tile t-lilac"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('hwTitle'))}${fresh.length?` · <span class="newp">${fresh.length} ${esc(fresh.length===1&&S.lang!=='ar'?'new post':T('hwNew'))}</span>`:''}</span>${go}</div>
+ ${fresh.length?fresh.slice(0,3).map(([u,m])=>`<div class="hw"><div class="help" style="margin:8px 0 2px" dir="ltr">@${esc(u)}</div>${miniPost(m,'u:'+u)}</div>`).join(''):`<div class="help" style="margin:6px 0 0">${esc(T('hwNone'))}</div>`}
+ ${rep?`<div class="brow" style="margin-top:8px;display:block"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('hwReport'))}</span><button class="link" data-act="goWatch" data-v="report">${esc(T('hwRead'))} →</button></div><div class="aitext" dir="auto" style="margin-top:6px">${fmt(repLines.join('\n'))}</div></div>`:''}</div>`}
+
 /* ---------- hooks: City Boi → Today, Home, Agencies → Watchlist ---------- */
 const _vBToday=vBToday;vBToday=function(){setTimeout(()=>diRun(false),50);return vIdeasToday()+_vBToday()};
 const _homeExtra2=homeExtra;homeExtra=function(){const o=diToday(),x=o&&o.list[0];if(!o)setTimeout(()=>diRun(false),50);
- return myNums()+(x?`<div class="card tile t-butter"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('dIdeas'))}</span><button class="link" data-act="goIdeas">${esc(T('dSee'))} →</button></div><div class="big2" dir="ltr" style="text-align:start">${esc(x.idea)}</div>${x.hook?`<div class="help" style="margin:4px 0 0" dir="ltr">${esc(T('dHook'))}: ${esc(x.hook)}</div>`:''}</div>`:'')+_homeExtra2()};
+ return myNums()+homeWatch()+(x?`<div class="card tile t-butter"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('dIdeas'))}</span><button class="link" data-act="goIdeas">${esc(T('dSee'))} →</button></div><div class="big2" dir="ltr" style="text-align:start">${esc(x.idea)}</div>${x.hook?`<div class="help" style="margin:4px 0 0" dir="ltr">${esc(T('dHook'))}: ${esc(x.hook)}</div>`:''}</div>`:'')+_homeExtra2()};
 /* Agencies order (v6.0): Watchlist (with Trends inside), My stats, Agencies, Saved. PR tracker and News are gone; their saved data stays in your backup. */
 ASUBS.splice(0,ASUBS.length,['watch','aWatch'],['stats','aStats'],['ag','aAg'],['saves','aSaves']);
 if(!ASUBS.some(x=>x[0]===asub))asub='watch';
@@ -193,6 +204,7 @@ const _settings2=settings;settings=function(){const h=_settings2(),pwa=(window.m
  const k='<span class="lbl">'+esc(T('about'))+'</span>';return h.includes(k)?h.replace(k,line+k):h};
 
 Object.assign(A,{
+ goWatch(v){asub='watch';wsub=v||'creators';try{localStorage.setItem(KEY+'.asub','watch');localStorage.setItem(KEY+'.wsub',wsub)}catch(e){}A.tab('agencies')},
  goStats(){asub='stats';try{localStorage.setItem(KEY+'.asub','stats')}catch(e){}A.tab('agencies')},
  swStar(v){const[kind,name,id]=v.split(':'),c=WL.get(),r=kind==='u'?c.u[name]:c.t[name],d=r&&r.data||{},m=(kind==='u'?d.media||[]:[...(d.top||[]),...(d.recent||[])]).find(x=>x.id===id);
   if(!m||!m.caption)return;const s=swOf(m.caption);
