@@ -194,7 +194,7 @@ function vGroom(){const a=shapeAdvice();return guide(T('moustache'),esc(L(GROOM.
 
 function vBuy(){const has=t=>S.wish.some(w=>w.item===t);
  const list=(k,tint)=>`<div class="card${tint?' tile t-'+tint:''}"><span class="lbl">${esc(T(k==='gap'?'gap':k==='try'?'tryThis':'skip'))}</span>${BUY[k].map(x=>`<div class="brow"><span class="sp" dir="auto">${esc(L(x))}</span>${k==='skip'?'':has(L(x))?`<span class="help" style="margin:0">✓</span>`:`<button class="btn alt xs" data-act="wishAdd" data-v="${esc(L(x))}">＋</button>`}</div>`).join('')}</div>`;
- const wl=S.wish.map(w=>`<div class="todo lazy${w.got?' done':''}"><button class="ck" data-act="wishGot" data-v="${w.id}" aria-label="${esc(T('got'))}">${w.got?'✓':''}</button><div class="sp">${inp('wish.'+w.id+'.item',w.item,T('wishItem'))}${inp('wish.'+w.id+'.link',w.link||'',T('link'),'url')}</div><button class="x" data-act="wishDel" data-v="${w.id}" aria-label="${esc(T('del'))}">✕</button></div>`).join('');
+ const wl=S.wish.map(w=>`<div class="todo lazy${w.got?' done':''}"><button class="ck" data-act="wishGot" data-v="${w.id}" aria-label="${esc(T('got'))}">${w.got?'✓':''}</button><div class="sp">${inp('wish.'+w.id+'.item',w.item,T('wishItem'))}${inp('wish.'+w.id+'.link',w.link||'',T('link'),'url')}${typeof wishExtra==='function'?wishExtra(w):''}</div><button class="x" data-act="wishDel" data-v="${w.id}" aria-label="${esc(T('del'))}">✕</button></div>`).join('');
  return `<div class="note">${esc(T('buyNote'))}</div>${list('gap','mint')}${list('try','lilac')}${list('skip','pink')}
  <span class="lbl" style="margin-top:18px">${esc(T('wishlist'))}</span>${wl?`<div class="card">${wl}</div>`:empty(T('noWish'))}<button class="btn alt wide" data-act="wishAdd" data-v="">+ ${esc(T('wishItem'))}</button>`}
 

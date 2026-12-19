@@ -254,6 +254,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .bar2{display:grid;grid-template-columns:minmax(0,7fr) 10fr 42px;align-items:center;gap:8px;font-size:14px;margin:6px 0}.bar2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar2 i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--butter) var(--w),color-mix(in srgb,var(--line) 60%,transparent) var(--w))}.bar2 b{font-weight:600;text-align:end}[dir=rtl] .bar2 i{background:linear-gradient(270deg,var(--butter) var(--w),color-mix(in srgb,var(--line) 60%,transparent) var(--w))}
 .code{font:600 15px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;padding:10px 12px;margin:8px 0 10px;border-radius:12px;background:var(--card);border:1px dashed var(--line);user-select:all;-webkit-user-select:all}
+
+/* Ounass */
+.ou .catch{margin-top:10px}.ou .catch .in{background:rgba(255,255,255,.55);border-color:transparent;color:var(--tink)}
+.ouk{display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 10px;background:rgba(255,255,255,.55)}.ouk a{color:var(--tink);text-decoration:none;padding:5px 0}.ouk button{border:0;background:none;color:var(--tink);opacity:.5;font-size:12px;min-width:26px;min-height:28px}
+[dir=rtl] .ouk{padding:0 10px 0 4px}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.prices label span{display:block;font:600 12px var(--sans);color:var(--muted);margin-bottom:4px}.prices .in{min-height:40px;padding:6px 10px}
 /* drawings */
 .art{display:block;color:var(--tink)}
 .facehero{display:flex;align-items:center;gap:14px}.face.big{flex:none;width:84px;height:106px}
@@ -314,6 +320,7 @@ main:not([data-anim="0"]) .fc.on{animation:pop .5s cubic-bezier(.3,1.6,.5,1) .15
 <script src="js/agencies.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/shop.js"></script>
 <script>
 render();
 addEventListener('glass:ready',renderNav);
