@@ -186,6 +186,31 @@ pre.body{white-space:pre-wrap;font:400 16px/1.6 var(--sans);margin:14px 0}
 .sw[aria-checked=true]{background:var(--mint)}.sw[aria-checked=true]::after{transform:translateX(20px)}[dir=rtl] .sw[aria-checked=true]::after{transform:translateX(-20px)}
 .fld{display:block;margin-top:14px;flex:1;min-width:0}.fld>span{display:block;font:600 13px var(--sans);color:var(--muted);margin-bottom:6px}.fld .in+.in{margin-top:8px}
 .sheet .row .fld+.fld{margin-inline-start:4px}
+
+/* Part 3: looks and City Boi */
+.big2{font:400 26px/1.2 var(--serif);margin:2px 0 4px}[dir=rtl] .big2{font:600 20px/1.45 var(--sans)}
+.tile .big{font:400 30px/1.15 var(--serif);font-style:italic;margin:2px 0 4px}[dir=rtl] .tile .big{font:600 22px/1.45 var(--sans);font-style:normal}
+.sws{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.swatch{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
+[dir=rtl] .swatch{padding:6px 6px 6px 12px}
+.swatch i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sws.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swatch.big{flex-direction:column;align-items:stretch;padding:8px;border-radius:18px;gap:6px}
+.swatch.big i{width:auto;height:84px;border-radius:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.frame,.fit{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.frame:first-child{border-top:0}
+.card.fit{border-top:1px solid var(--edge);padding:14px}
+.photo{flex:none;width:96px;height:120px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--lilac) 30%,transparent);border:1px dashed var(--line);color:var(--muted);font-size:13px;text-align:center;cursor:pointer}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo span{padding:6px}
+.frame .in,.fit .in{margin-bottom:8px}
+.brow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.brow:first-of-type{border-top:0}.tile .brow{border-color:rgba(21,21,18,.12)}
+.capline{font-size:16px}
+.pose{padding:10px 0;border-top:1px solid var(--line)}.pose:first-child{border-top:0}.tile .pose{border-color:rgba(21,21,18,.12)}
+.card-sheet h2{font-size:26px}
+.btn:disabled,.btn[disabled]{opacity:.45;pointer-events:none}
 @media (min-width:760px){main{padding:10px 28px 30px}.hero h2{font-size:54px}.sheet{align-items:center}.sheet>div{border-radius:26px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -199,6 +224,8 @@ pre.body{white-space:pre-wrap;font:400 16px/1.6 var(--sans);margin:14px 0}
 <script src="js/core.js"></script>
 <script src="js/drive.js"></script>
 <script src="js/content.js"></script>
+<script src="js/looks.js"></script>
+<script src="js/cityboi.js"></script>
 <script>
 render();
 addEventListener('glass:ready',renderNav);
