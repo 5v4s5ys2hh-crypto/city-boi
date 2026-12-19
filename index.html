@@ -241,6 +241,19 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .aifoot{margin-top:14px;font-size:13px;color:var(--muted)}
 .kwb{border:0;cursor:pointer}.kwb:disabled{background:var(--mint)}
 .vb{font:700 11px var(--sans);padding:5px 8px;border-radius:999px;color:var(--tink);margin-inline-start:6px}.v-yes{background:var(--mint)}.v-almost{background:var(--butter)}.v-rethink{background:var(--pink)}
+
+/* My stats */
+.bignum{font:400 56px/1 var(--serif);margin:4px 0 6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kpis.k3{grid-template-columns:repeat(3,1fr)}
+.kpis div{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--card) 60%,transparent)}.tile .kpis div{background:rgba(255,255,255,.4)}
+.kpis b{font:600 20px var(--sans)}.kpis span{font-size:12px;color:var(--muted)}.tile .kpis span{color:var(--tmuted)}
+.gr{font-weight:700;color:var(--ok)}.gr.dn{color:var(--bad)}.tile .gr{color:var(--tink)}
+.tpost{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.tpost:first-child{border-top:0}
+.tpost img,.tpost .ph{flex:none;width:52px;height:66px;border-radius:10px;object-fit:cover;background:var(--lilac)}
+.tpost .cap{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bar2{display:grid;grid-template-columns:minmax(0,7fr) 10fr 42px;align-items:center;gap:8px;font-size:14px;margin:6px 0}.bar2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar2 i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--butter) var(--w),color-mix(in srgb,var(--line) 60%,transparent) var(--w))}.bar2 b{font-weight:600;text-align:end}[dir=rtl] .bar2 i{background:linear-gradient(270deg,var(--butter) var(--w),color-mix(in srgb,var(--line) 60%,transparent) var(--w))}
+.code{font:600 15px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;padding:10px 12px;margin:8px 0 10px;border-radius:12px;background:var(--card);border:1px dashed var(--line);user-select:all;-webkit-user-select:all}
 /* drawings */
 .art{display:block;color:var(--tink)}
 .facehero{display:flex;align-items:center;gap:14px}.face.big{flex:none;width:84px;height:106px}
@@ -300,6 +313,7 @@ main:not([data-anim="0"]) .fc.on{animation:pop .5s cubic-bezier(.3,1.6,.5,1) .15
 <script src="js/art.js"></script>
 <script src="js/agencies.js"></script>
 <script src="js/ai.js"></script>
+<script src="js/stats.js"></script>
 <script>
 render();
 addEventListener('glass:ready',renderNav);

@@ -35,6 +35,28 @@ async function gemini(env,model,system,msgs,json,max,img,search){
   return{t,sources}}
 async function cfai(env,system,msgs,max){const r=await env.AI.run(env.CF_MODEL||'@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:system},...msgs],max_tokens:Math.min(max,1200)});
   const t=(r&&(r.response||r.result&&r.result.response))||'';if(!String(t).trim())throw new Error('cf empty');return String(t).trim()}
+
+// City Boi: your own Instagram stats (Instagram API with Instagram Login; no Facebook Page needed).
+// Secrets: IG_TOKEN (long-lived token from your Meta app) and IG_CODE (your City Boi device code(s), comma-separated).
+// The token is renewed by the hourly cron every 6 days and kept in KV, so it doesn't run out after 60 days.
+const IGV='https://graph.instagram.com/v22.0';
+async function igTok(env){try{const o=JSON.parse(await env.SUBS.get('ig:tok')||'null');if(o&&o.base===String(env.IG_TOKEN||'').slice(-12)&&o.t)return o.t}catch(e){}return env.IG_TOKEN||''}
+async function igGet(env,path,params){const u=new URL(IGV+path);for(const[k,v]of Object.entries(params||{}))u.searchParams.set(k,v);u.searchParams.set('access_token',await igTok(env));
+  const r=await fetch(u);const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(String((j.error&&j.error.message)||('instagram '+r.status)).slice(0,200));return j}
+async function igStats(env){
+  const me=await igGet(env,'/me',{fields:'user_id,username,name,account_type,profile_picture_url,followers_count,follows_count,media_count'});
+  const media=((await igGet(env,'/me/media',{fields:'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url',limit:'12'})).data||[]).slice(0,12);
+  for(const m of media){m.caption=String(m.caption||'').slice(0,140);m.ins={};let ins=null;
+    for(const met of ['views,reach,saved,shares,total_interactions','reach,saved,total_interactions']){try{ins=await igGet(env,'/'+m.id+'/insights',{metric:met});break}catch(e){}}
+    if(ins)for(const x of ins.data||[])m.ins[x.name]=x.values&&x.values[0]?x.values[0].value:(x.total_value||{}).value}
+  const now=Math.floor(Date.now()/1000),acct={};
+  try{const a=await igGet(env,'/me/insights',{metric:'reach,views,accounts_engaged,total_interactions',period:'day',metric_type:'total_value',since:String(now-29*86400),until:String(now)});for(const x of a.data||[])acct[x.name]=(x.total_value||{}).value}catch(e){acct.error=e.message}
+  const demo={};for(const b of ['country','city','age','gender']){try{const d=await igGet(env,'/me/insights',{metric:'follower_demographics',period:'lifetime',metric_type:'total_value',breakdown:b});
+    const rows=((((d.data||[])[0]||{}).total_value||{}).breakdowns||[])[0];demo[b]=((rows&&rows.results)||[]).map(r=>({k:(r.dimension_values||[]).join(' '),v:r.value})).sort((x,y)=>y.v-x.v).slice(0,6)}catch(e){}}
+  return{at:Date.now(),me,media,acct,demo}}
+async function igRefresh(env,now){if(!env.IG_TOKEN)return;const last=+(await env.SUBS.get('ig:ref')||0);if(now-last<6*864e5)return;await env.SUBS.put('ig:ref',String(now));
+  try{const r=await fetch('https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token='+encodeURIComponent(await igTok(env)));const j=await r.json();
+    if(j&&j.access_token)await env.SUBS.put('ig:tok',JSON.stringify({t:j.access_token,base:String(env.IG_TOKEN).slice(-12),at:now}))}catch(e){}}
 export default{
   async fetch(req,env){
     const c=cors(env);
@@ -63,6 +85,16 @@ export default{
         await env.SUBS.put(k,out,{expirationTtl:10800});
         return new Response(out,{headers:jh});
       }catch(e){return new Response(JSON.stringify({error:String(e.message||e)}),{status:502,headers:jh})}
+    }
+    const gm=path.match(/^\/ig\/([A-Za-z0-9_-]{24,64})$/);
+    if(gm&&req.method==='GET'){
+      const jh={...c,'content-type':'application/json','cache-control':'no-store'};
+      if(!env.IG_TOKEN)return new Response('{"error":"no token"}',{status:503,headers:jh});
+      if(!String(env.IG_CODE||'').split(',').map(x=>x.trim()).filter(Boolean).includes(gm[1]))return new Response('{"error":"code"}',{status:403,headers:jh});
+      const fresh=new URL(req.url).searchParams.get('fresh')==='1',hit=await env.SUBS.get('ig:cache');
+      if(hit){const age=Date.now()-(JSON.parse(hit).at||0);if(age<(fresh?10*6e4:3*36e5))return new Response(hit,{headers:jh})}
+      try{const out=JSON.stringify(await igStats(env));await env.SUBS.put('ig:cache',out,{expirationTtl:1209600});return new Response(out,{headers:jh})}
+      catch(e){if(hit)return new Response(hit,{headers:jh});return new Response(JSON.stringify({error:String(e.message||e)}),{status:502,headers:jh})}
     }
     const am=path.match(/^\/ai\/([A-Za-z0-9_-]{24,64})$/);
     if(am&&req.method==='POST'){
@@ -111,6 +143,7 @@ export default{
   // Sends an empty push at the fixed hours (Riyadh) and at the reminder times the planner saved.
   async scheduled(ev,env){
     const now=ev.scheduledTime||Date.now(),dt=new Date(now),hr=(dt.getUTCHours()+3)%24,hrs=(env.SEND_HOURS||'1,4,6,8,10,11,13,14,16,18,19,20,21,23').split(',').map(x=>+x.trim());
+    try{await igRefresh(env,now)}catch(e){}
     let send=hrs.includes(hr)&&dt.getUTCMinutes()<5;
     const last=Math.max(+(await env.SUBS.get('r:last')||0),now-70*6e4);await env.SUBS.put('r:last',String(now));
     const rl=await env.SUBS.list({prefix:'r:'});
