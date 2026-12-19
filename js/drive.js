@@ -69,8 +69,8 @@ const SAFE={
  ls(k,v){try{if(v===undefined)return localStorage.getItem(KEY+'.'+k);if(v===null)localStorage.removeItem(KEY+'.'+k);else localStorage.setItem(KEY+'.'+k,v)}catch(e){return null}},
  dev(){let d=SAFE.ls('dev');if(!d){d=uid()+uid();SAFE.ls('dev',d)}return d},
  /* What a copy holds: saved items (anything with an id that isn't an untouched starter item) and filled-in notes. */
- counts(o){let items=0,notes=0;const SKIP={v:1,lang:1,theme:1,name:1,handle:1,del:1,lastExport:1};
-  const walk=(x,top)=>{if(Array.isArray(x)){x.forEach(y=>{if(y&&typeof y==='object'&&y.id!=null&&!(y.seed&&!y.mod))items++;walk(y)});return}
+ counts(o){let items=0,notes=0;const SKIP={v:1,lang:1,theme:1,name:1,handle:1,del:1,lastExport:1,lastSound:1};
+  const walk=(x,top)=>{if(Array.isArray(x)){x.forEach(y=>{if(y&&typeof y==='object'&&y.seed&&!y.mod)return;if(y&&typeof y==='object'&&y.id!=null)items++;walk(y)});return}
    if(x&&typeof x==='object'){for(const k in x){if(top&&SKIP[k])continue;const v=x[k];if(typeof v==='string'&&v.trim().length>2&&!/^(data:|https?:)/.test(v)&&k!=='id')notes++;else walk(v)}}};
   walk(o||S,true);return{items,notes}},
  score(c){return c.items*2+c.notes},

@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi shares a web address with Big Plans, so every key here starts with "cityboi_". */
-const APP_VERSION='1.2';          // keep in step with V in sw.js
+const APP_VERSION='2.0';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,19 +41,21 @@ let lineI=Math.floor(Date.now()/864e5)%LINES.length;
 function greet(){const h=new Date().getHours();return h<12?T('morning'):h<17?T('afternoon'):T('evening')}
 function today(){return new Date().toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
 
+const PARTS_DONE=2;
 function vHome(){
- const parts=[1,2,3,4,5].map(n=>`<li class="${n===1?'done':''}"><span class="pn">${n}</span><span>${esc(T('p'+n))}</span><span class="pill ${n===1?'ok':n===2?'nx':''}">${n===1?T('ready'):n===2?T('next'):T('later')}</span></li>`).join('');
+ const parts=[1,2,3,4,5].map(n=>`<li class="${n<=PARTS_DONE?'done':''}"><span class="pn">${n}</span><span>${esc(T('p'+n))}</span><span class="pill ${n<=PARTS_DONE?'ok':n===PARTS_DONE+1?'nx':''}">${n<=PARTS_DONE?T('ready'):n===PARTS_DONE+1?T('next'):T('later')}</span></li>`).join('');
  return `<section class="hero"><div class="kick">${esc(today())}</div><h2>${esc(greet())}, <i>${esc(S.lang==='ar'?'سيتي بوي':'City Boi')}</i>.</h2><div class="sub">${esc(T('tagline'))}</div></section>
  ${SAFE.banners()}
  <div class="card tile t-butter line"><div class="lbl">${esc(T('todayLine'))}</div><div class="big" lang="en" dir="ltr">“${esc(LINES[lineI])}”</div>
   <div class="row"><button class="btn sm" data-act="copyLine">${esc(T('copy'))}</button><button class="btn sm alt" data-act="nextLine">${esc(T('anotherLine'))}</button></div></div>
+ ${typeof homeExtra==='function'?homeExtra():''}
  <div class="card"><div class="lbl">${esc(T('buildTitle'))}</div><ul class="parts">${parts}</ul></div>`}
 
 function vSoon(titleKey,listKey,part,tint){
  return `<section class="hero"><div class="kick">${esc(T('comingIn'))} ${part}</div><h2>${esc(T(titleKey))}</h2></section>
  <div class="card tile t-${tint}"><ul class="soon">${T(listKey).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 
-const VIEWS={home:vHome,content:()=>vSoon('content','cContent',2,'pink'),looks:()=>vSoon('looks','cLooks',3,'mint'),cityboi:()=>vSoon('cityboi','cCity',3,'butter'),agencies:()=>vSoon('agencies','cAgencies',4,'lilac')};
+const VIEWS={home:vHome,looks:()=>vSoon('looks','cLooks',3,'mint'),cityboi:()=>vSoon('cityboi','cCity',3,'butter'),agencies:()=>vSoon('agencies','cAgencies',4,'lilac')};
 
 function applyTheme(){const r=document.documentElement;r.dataset.t=S.theme;
  r.classList.toggle('dark',S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches));
@@ -85,7 +87,7 @@ function settings(){try{if(GD.on()||GD.cid())GD.load().catch(()=>{})}catch(e){}
 const A={
  tab(v){if(!VIEWS[v])return;tab=v;try{localStorage.setItem(KEY+'.tab',v)}catch(e){}render()},
  settings(){$('sheet').innerHTML=settings()},
- closeSheet(el,e){if(e&&el.classList.contains('sheet')&&e.target!==el)return;$('sheet').innerHTML=''},
+ closeSheet(el,e){if(e&&el.classList.contains('sheet')&&e.target!==el)return;$('sheet').innerHTML='';render(1)},
  lang(v){S.lang=v;save();render(1);$('sheet').innerHTML=settings()},
  theme(v){S.theme=v;save();applyTheme();$('sheet').innerHTML=settings()},
  nextLine(){lineI=(lineI+1)%LINES.length;render(1)},
