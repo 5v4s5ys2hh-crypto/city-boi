@@ -65,12 +65,13 @@ const IG={
  async refresh(part){const parts=part?[part]:IGPARTS,wait=parts.map(IG.left).filter(Boolean);
   if(wait.length===parts.length){SAFE.toast(T('readyIn')+' '+Math.ceil(Math.min(...wait)/6e4)+' '+T('min'),'info');return}
   for(const p of parts){if(IG.left(p))continue;IG.cool(p,Date.now());if(!(await IG.load(p,true))){IG.cool(p,0);break}}},
- paint(){if(tab==='agencies'&&asub==='stats')render(1)}
+ paint(){const t=document.activeElement;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return; // never interrupt typing
+  if((tab==='agencies'&&asub==='stats')||tab==='home')render(1)}
 };
 if(!S.ig||typeof S.ig!=='object')S.ig={};if(!S.ig.hist||typeof S.ig.hist!=='object')S.ig.hist={};
 if(!Array.isArray(S.igStories))S.igStories=[];
 
-const nf=n=>n==null||isNaN(n)?'–':Number(n).toLocaleString(S.lang==='ar'?'ar-SA-u-nu-latn':'en-US',{notation:n>=1e4?'compact':'standard',maximumFractionDigits:1});
+const nf=n=>n==null||isNaN(n)?'–':Number(n).toLocaleString(S.lang==='ar'?'ar-SA-u-nu-latn':'en-US',{notation:n>=1e4?'compact':'standard',maximumFractionDigits:n>=100&&n<1e4?0:1});
 const pct=n=>n==null||isNaN(n)?'–':(Math.round(n*10)/10)+'%';
 const cName=k=>{try{return new Intl.DisplayNames([S.lang==='ar'?'ar':'en'],{type:'region'}).of(k)||k}catch(e){return k}};
 const gName=k=>({M:T('men'),F:T('women'),U:T('unknown')})[k]||k;
@@ -117,13 +118,14 @@ function stOver(d){const c=igCalc(d),a=d.acct||{},g7=growth(7),g30=growth(30),sg
  <div class="card tile t-mint"><span class="lbl">${esc(T('avgPosts'))}</span><div class="kpis">${[[c.av,'avgViews',nf],[c.ar,'avgReach',nf],[c.eng,'engRate',pct],[c.save,'saveRate',pct]].filter(x=>x[0]!=null).map(x=>`<div><b>${x[2](x[0])}</b><span>${esc(T(x[1]))}</span></div>`).join('')}</div></div>
  <div class="card tile t-lilac"><span class="lbl">${esc(T('bestTime'))}</span>${bt.length?bt.map(s=>`<div class="brow"><span class="sp"><b>${esc(s.wd<0?T('anyDay'):dayName(s.wd))}</b> · ${esc(hh(s.from))}–${esc(hh(s.to))}</span><span class="help" style="margin:0">${nf(s.avg)} ${esc(S.lang==='ar'?T('views'):T('views').toLowerCase())} · ${s.n} ${esc(T('postsN'))}</span></div>`).join('')+`<div class="help" style="margin:6px 0 0">${esc(T('bestNote'))}</div>`:`<div class="help" style="margin:0">${esc(T('bestNone'))}</div>`}</div>
  <button class="btn gold wide" data-act="igAI">${esc(T('whatWorks'))}</button>
- ${top.length?`<span class="lbl" style="margin-top:18px">${esc(T('topPosts'))}</span><div class="card">${top.map(postRow).join('')}</div>`:''}`}
+ ${top.length?`<span class="lbl" style="margin-top:18px">${esc(T('topPosts'))}</span><div class="card">${top.map(m=>postRow(m)).join('')}</div>`:''}`}
 
-const postRow=m=>`<a class="tpost" href="${esc(m.permalink||'#')}" target="_blank" rel="noopener">${thumb(m)}<div class="sp"><div class="cap" dir="auto">${esc(m.caption||'–')}</div><div class="help" style="margin:2px 0 0">${String(m.timestamp||'').slice(0,10)} · ${metLine(m,ALLMET)}</div></div></a>`;
+const postRow=(m,full)=>`<div class="tpost box"><a href="${esc(m.permalink||'#')}" target="_blank" rel="noopener" aria-label="${esc(T('open'))}">${thumb(m)}</a><div class="sp"><div class="cap${full?' full':''}" dir="auto">${esc(m.caption||'–')}</div><div class="help" style="margin:2px 0 0">${String(m.timestamp||'').slice(0,10)} · ${metLine(m,ALLMET)}</div>
+ ${full&&m.caption?`<div class="pa">${starBtn(m.caption)}<button class="btn alt xs" data-act="capLineCopy" data-v="${esc(m.caption)}">${esc(T('copy'))}</button><a class="btn alt xs" href="${esc(m.permalink||'#')}" target="_blank" rel="noopener">${esc(T('open'))} ↗</a></div>`:''}</div></div>`;
 function stPosts(d){const k={views:m=>score(m)||0,saves:m=>(m.ins&&m.ins.saved)||0,shares:m=>(m.ins&&m.ins.shares)||0,new:m=>m.timestamp||''}[psort];
  const list=(d.media||[]).slice().sort((a,b)=>psort==='new'?String(k(b)).localeCompare(String(k(a))):k(b)-k(a));
  return partHead(d,'posts')+`<div class="opts">${[['views','sortViews'],['saves','sortSaves'],['shares','sortShares'],['new','sortNew']].map(x=>`<button class="chip sm${psort===x[0]?' on':''}" data-act="psort" data-v="${x[0]}">${esc(T(x[1]))}</button>`).join('')}</div>
- <div class="card">${list.map(postRow).join('')||`<div class="help">–</div>`}</div>`}
+ <div class="card">${list.map(m=>postRow(m,true)).join('')||`<div class="help">–</div>`}</div>`}
 
 function riyadhPct(rows){if(!rows||!rows.length)return null;const tot=rows.reduce((a,b)=>a+b.v,0);if(!tot)return null;return rows.filter(r=>/riyadh|الرياض/i.test(r.k)).reduce((a,b)=>a+b.v,0)/tot*100}
 function stAud(d){const A2=(d.aud||{})[audk]||(audk==='follower'?d.demo:null)||{},rp=riyadhPct(A2.city),has=['city','country','age','gender'].some(k=>A2[k]&&A2[k].length);

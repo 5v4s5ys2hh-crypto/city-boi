@@ -133,9 +133,9 @@ function homeExtra(){
  const ws=weekStart(new Date()),we=new Date(ws);we.setDate(we.getDate()+7);
  const wk=S.posts.filter(p=>p.date&&new Date(p.date+'T12:00:00')>=ws&&new Date(p.date+'T12:00:00')<we).length;
  const tile=(c,n,l,sub)=>`<button class="tbox t-${c}" data-act="goSub" data-v="${sub}"><span class="tl">${esc(l)}</span><b>${n}</b></button>`;
+ const mini=`<div class="tiles mini">${tile('butter',S.ideas.length,T('mIdeas'),'ideas')}${tile('pink',S.scripts.filter(s=>s.status==='ready').length,T('mScripts'),'scripts')}${tile('mint',S.edits.filter(e=>e.status==='ready').length,T('mEdits'),'edits')}${tile('lilac',wk,T('mWeek'),'cal')}</div>`;
  return `<form class="catch" data-form="idea"><input class="in" id="ideaIn" placeholder="${esc(T('ideaPh'))}" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">${esc(T('save'))}</button></form>
- <div class="tiles">${tile('butter',S.ideas.length,T('tIdeas'),'ideas')}${tile('pink',S.scripts.filter(s=>s.status==='ready').length,T('tScripts'),'scripts')}${tile('mint',S.edits.filter(e=>e.status==='ready').length,T('tEdits'),'edits')}${tile('lilac',wk,T('tWeek'),'cal')}</div>
- ${vTodos()}`}
+ ${vTodos().replace('<div class="card">','<div class="card">'+mini)}`}
 
 function vTodos(){const n={1:0,2:0,3:0};S.todos.forEach(t=>{if(!t.done)n[t.p]++});
  const list=S.todos.slice().sort((a,b)=>(a.done-b.done)||(a.p-b.p)).map(t=>`<div class="todo${t.done?' done':''}"><button class="ck" data-act="todoTick" data-v="${t.id}" aria-label="${esc(T('done'))}">${t.done?'✓':''}</button><span class="ptag p${t.p}">P${t.p}</span><span class="sp">${esc(t.t)}</span>${t.sub?`<button class="btn alt xs" data-act="goSub" data-v="${t.sub}">${esc(T('open'))}</button>`:''}<button class="x" data-act="todoDel" data-v="${t.id}" aria-label="${esc(T('del'))}">✕</button></div>`).join('');

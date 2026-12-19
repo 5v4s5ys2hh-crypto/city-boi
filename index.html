@@ -140,6 +140,9 @@ form[data-form=todo] #todoIn{flex-basis:100%}form[data-form=todo] .sel{flex:1}
 .tbox{position:relative;overflow:hidden;text-align:start;border:0;border-radius:22px;padding:14px 14px 12px;min-height:104px;color:var(--tink);display:flex;flex-direction:column;justify-content:space-between}
 .tbox::after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;top:-30px;inset-inline-end:-24px;background:rgba(255,255,255,.3)}
 .tbox .tl{font:600 13px/1.2 var(--sans);position:relative}.tbox b{font:400 44px/1 var(--serif);position:relative}
+.tiles.mini{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}.tiles.mini .tbox{min-height:70px;padding:10px 10px 8px;border-radius:16px}.tiles.mini .tbox::after{width:50px;height:50px;top:-18px;inset-inline-end:-16px}.tiles.mini .tl{font-size:12px}.tiles.mini b{font-size:30px}
+.tpost .cap.full{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:pre-line}.tpost.box{align-items:flex-start}.tpost .pa{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.newp{display:inline-block;font:700 11px/1 var(--sans);padding:3px 6px;border-radius:99px;background:var(--pink);color:var(--tink);margin-inline-end:6px;vertical-align:middle}
+.kpis.myn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .todo{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .todo:first-of-type{border-top:0}.todo.done .sp{text-decoration:line-through;color:var(--muted)}
 .ck{flex:none;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--butter);background:transparent;color:var(--ok);font-weight:700;display:grid;place-items:center;padding:0}

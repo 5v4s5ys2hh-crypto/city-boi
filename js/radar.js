@@ -11,7 +11,7 @@ Object.assign(WORDS.en,{
  wMakeReport:'✦ Make new report',wNoReport:'Your first report is made automatically once you add a few creators or hashtags. Or tap the button.',wOlder:'Earlier reports',
  wNeedList:'Add at least one creator or hashtag first.',
  dIdeas:'Daily post ideas',dNew:'↻ New ideas',dStarred:'★ Saved ideas',dNoStars:'Tap ☆ on an idea to save it here.',dHook:'Hook',dCap:'Caption',dWhy:'Why',
- dSaved:'Saved ★',dUnsaved:'Removed',dToIdeas:'Added to Content → Ideas',dSee:'See all',dFallback:'Ready-made ideas for today.',dSure:'Remove this saved idea?'
+ dSaved:'Saved ★',wSaved:'Saved captions',swNone:'Tap ☆ under any creator’s or hashtag’s caption to save it here. The caption writer uses them as inspiration only, never copies them.',swSaved:'Caption saved ★',swPat:'✦ Caption patterns',swNeed:'Save at least 3 captions first.',open:'Open',newPost:'New',youEng:'You',mIdeas:'Ideas',mScripts:'Scripts',mEdits:'Edits',mWeek:'This week',myNums:'My numbers',myOpen:'My stats',thisDevice:'This device',devHome:'Home Screen app',devSafari:'Safari',devNote:'Safari and the Home Screen app keep separate settings and device codes. Add each code you use to IG_CODE, separated by commas.',dUnsaved:'Removed',dToIdeas:'Added to Content → Ideas',dSee:'See all',dFallback:'Ready-made ideas for today.',dSure:'Remove this saved idea?'
 });
 Object.assign(WORDS.ar,{
  aWatch:'قائمة المتابعة',wCreators:'صناع محتوى',wTags:'هاشتاقات',wReport:'تقرير الترند الأسبوعي',
@@ -22,9 +22,9 @@ Object.assign(WORDS.ar,{
  wMakeReport:'✦ سوّ تقرير جديد',wNoReport:'أول تقرير يتسوى تلقائياً لما تضيف كم صانع محتوى أو هاشتاق. أو اضغط الزر.',wOlder:'تقارير قبل',
  wNeedList:'أضف صانع محتوى أو هاشتاق أول.',
  dIdeas:'أفكار بوستات اليوم',dNew:'↻ أفكار جديدة',dStarred:'★ أفكار محفوظة',dNoStars:'اضغط ☆ على أي فكرة عشان تنحفظ هنا.',dHook:'الهوك',dCap:'الكابشن',dWhy:'ليش',
- dSaved:'انحفظت ★',dUnsaved:'انشالت',dToIdeas:'انضافت للمحتوى ← الأفكار',dSee:'شوف الكل',dFallback:'أفكار جاهزة لليوم.',dSure:'تشيل هالفكرة المحفوظة؟'
+ dSaved:'انحفظت ★',wSaved:'كابشنات محفوظة',swNone:'اضغط ☆ تحت كابشن أي صانع محتوى أو هاشتاق عشان ينحفظ هنا. كاتب الكابشن يستلهم منها بس، ما ينسخها.',swSaved:'انحفظ الكابشن ★',swPat:'✦ أنماط الكابشنات',swNeed:'احفظ ٣ كابشنات على الأقل أول.',open:'افتح',newPost:'جديد',youEng:'أنت',mIdeas:'أفكار',mScripts:'سكربتات',mEdits:'مونتاج',mWeek:'هالأسبوع',myNums:'أرقامي',myOpen:'أرقامي',thisDevice:'هالجهاز',devHome:'تطبيق الشاشة الرئيسية',devSafari:'سفاري',devNote:'سفاري وتطبيق الشاشة الرئيسية لكل واحد إعداداته ورمزه. أضف كل رمز تستخدمه في IG_CODE بينهم فاصلة.',dUnsaved:'انشالت',dToIdeas:'انضافت للمحتوى ← الأفكار',dSee:'شوف الكل',dFallback:'أفكار جاهزة لليوم.',dSure:'تشيل هالفكرة المحفوظة؟'
 });
-['watch','tags','reports','ideaStars'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
+['watch','tags','reports','ideaStars','swipes'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
 
 /* ---------- cache and Worker calls ---------- */
 const WL={
@@ -41,7 +41,7 @@ const WL={
   finally{delete WL.busy[k];WL.paint()}},
  async left(){try{const j=await WL.call('/tags');const c=WL.get();c.left=j.left;WL.put(c);WL.paint()}catch(e){}},
  push(){if(!IG.url()||navigator.onLine===false)return;WL.call('/watch',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({users:S.watch.map(w=>w.u),tags:S.tags.map(t=>t.t)})}).catch(()=>{})},
- paint(){if((tab==='agencies'&&asub==='watch')||(tab==='cityboi'&&bsub==='today')||tab==='home')render(1)}
+ paint(){const t=document.activeElement;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&tab==='home')return;if((tab==='agencies'&&asub==='watch')||(tab==='cityboi'&&bsub==='today')||tab==='home')render(1)}
 };
 const cleanU=v=>String(v||'').trim().toLowerCase().replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[/?#].*$/,'').replace(/^@/,'');
 const cleanT=v=>String(v||'').trim().toLowerCase().replace(/^#/,'').replace(/\s+/g,'');
@@ -51,18 +51,32 @@ function uStats(d){const m=(d&&d.media)||[],f=d&&d.followers_count||0,ts=m.map(x
  const lk=m.filter(x=>x.like_count!=null),avgL=lk.length?lk.reduce((a,b)=>a+b.like_count+(b.comments_count||0),0)/lk.length:null;
  return{f,pw,avgL,eng:f&&avgL!=null?avgL/f*100:null,hidden:m.length&&!lk.length}}
 const pic=m=>{const u=m.thumbnail_url||(m.media_type!=='VIDEO'?m.media_url:'');return u?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="ph"></span>'};
-const miniPost=m=>`<a class="tpost" href="${esc(m.permalink||'#')}" target="_blank" rel="noopener">${pic(m)}<div class="sp"><div class="cap" dir="auto">${esc(m.caption||'–')}</div><div class="help" style="margin:2px 0 0">${String(m.timestamp||'').slice(0,10)}${m.like_count!=null?' · '+nf(m.like_count)+' '+esc(T('likes')):''}${m.comments_count!=null?' · '+nf(m.comments_count)+' '+esc(T('comments')):''}</div></div></a>`;
+const swOf=t=>S.swipes.find(x=>x.text===t);
+const swBtn=(t,key)=>{const on=!!swOf(t);return`<button class="btn alt xs star${on?' on':''}" data-act="swStar" data-v="${esc(key)}" aria-label="${esc(T(on?'cwUnstar':'cwStar'))}" aria-pressed="${on}">${on?'★':'☆'}</button>`};
+/* key = "u:<user>:<post id>" or "t:<tag>:<post id>": the star finds the caption in the cache */
+const miniPost=(m,key,isNew)=>`<div class="tpost box"><a href="${esc(m.permalink||'#')}" target="_blank" rel="noopener" aria-label="${esc(T('open'))}">${pic(m)}</a><div class="sp"><div class="cap full" dir="auto">${isNew?`<span class="newp">${esc(T('newPost'))}</span>`:''}${esc(m.caption||'–')}</div><div class="help" style="margin:2px 0 0">${String(m.timestamp||'').slice(0,10)}${m.like_count!=null?' · '+nf(m.like_count)+' '+esc(T('likes')):''}${m.comments_count!=null?' · '+nf(m.comments_count)+' '+esc(T('comments')):''}</div>
+ ${m.caption&&key?`<div class="pa">${swBtn(m.caption,key+':'+m.id)}<button class="btn alt xs" data-act="capLineCopy" data-v="${esc(m.caption)}">${esc(T('copy'))}</button><a class="btn alt xs" href="${esc(m.permalink||'#')}" target="_blank" rel="noopener">${esc(T('open'))} ↗</a></div>`:''}</div></div>`;
+/* "New" = posted since the last time you opened the Watchlist (this phone) */
+const WSEEN0=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'.wseen')||'{}')}catch(e){return{}}})();
+function wSeen(u,d){const top=Math.max(0,...((d&&d.media)||[]).map(x=>Date.parse(x.timestamp)||0));if(!top)return;try{const o=JSON.parse(localStorage.getItem(KEY+'.wseen')||'{}');if((o[u]||0)<top){o[u]=top;localStorage.setItem(KEY+'.wseen',JSON.stringify(o))}}catch(e){}}
 
 let wsub='creators';try{wsub=localStorage.getItem(KEY+'.wsub')||'creators'}catch(e){}
-function vWatch(){const c=WL.get(),seg=`<div class="seg" style="margin-top:14px">${[['creators','wCreators'],['tags','wTags'],['report','wReport']].map(o=>`<button class="${wsub===o[0]?'on':''}" data-act="wsub" data-v="${o[0]}">${esc(T(o[1]))}</button>`).join('')}</div>`;
- return seg+({creators:vWCreators,tags:vWTags,report:vWReport}[wsub]||vWCreators)(c)}
+const WSUBS=[['creators','wCreators'],['tags','wTags'],['saved','wSaved'],['report','wReport'],['trends','aTrends']];
+function vWatch(){const c=WL.get(),seg=`<div class="opts" style="margin-top:14px">${WSUBS.map(o=>`<button class="chip sm${wsub===o[0]?' on':''}" data-act="wsub" data-v="${o[0]}">${esc(T(o[1]))}${o[0]==='saved'&&S.swipes.length?' · '+S.swipes.length:''}</button>`).join('')}</div>`;
+ return seg+({creators:vWCreators,tags:vWTags,saved:vWSaved,report:vWReport,trends:vTrends}[wsub]||vWCreators)(c)}
 
-function vWCreators(c){return `<form class="catch" data-form="watchAdd" style="margin-top:12px"><input class="in" id="watchIn" dir="ltr" placeholder="${esc(T('wAddPh'))}" autocomplete="off" autocapitalize="none" enterkeyhint="done"><button class="btn" type="submit">${esc(T('add'))}</button></form>
+function vWSaved(){return `<button class="btn gold wide" data-act="swPat" style="margin-top:14px">${esc(T('swPat'))}</button>
+ ${S.swipes.length?`<div class="card">${S.swipes.map(x=>`<div class="brow" style="align-items:flex-start"><div class="sp"><div class="capline" dir="auto" style="white-space:pre-line">${esc(x.text)}</div><div class="help" style="margin:4px 0 0" dir="ltr">${esc(x.from)}${x.likes!=null?' · '+nf(x.likes)+' '+esc(T('likes')):''}${x.date?' · '+esc(x.date):''}</div>
+  <div class="pa"><button class="btn alt xs star on" data-act="swDel" data-v="${x.id}" aria-label="${esc(T('cwUnstar'))}">★</button><button class="btn alt xs" data-act="capLineCopy" data-v="${esc(x.text)}">${esc(T('copy'))}</button>${x.link?`<a class="btn alt xs" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(T('open'))} ↗</a>`:''}</div></div></div>`).join('')}</div>`:`<div class="note">${esc(T('swNone'))}</div>`}`}
+
+function vWCreators(c){const me=IG.get(),myEng=me&&me.me?igCalc(me).eng:null;setTimeout(()=>S.watch.forEach(w=>{const r=c.u[w.u];if(r&&r.data)wSeen(w.u,r.data)}),0);
+ return `<form class="catch" data-form="watchAdd" style="margin-top:12px"><input class="in" id="watchIn" dir="ltr" placeholder="${esc(T('wAddPh'))}" autocomplete="off" autocapitalize="none" enterkeyhint="done"><button class="btn" type="submit">${esc(T('add'))}</button></form>
  ${S.watch.length?S.watch.map(w=>{const r=c.u[w.u]||{},d=r.data||{},s=uStats(d),busy=WL.busy['user:'+w.u],open=WL.open['u:'+w.u];
-  return `<div class="card lazy"><div class="row"><div class="sp"><div class="tt" dir="ltr" style="text-align:start">@${esc(w.u)}</div><div class="help" style="margin:2px 0 0" dir="auto">${esc(d.name||'')}</div></div>
+  const seen=WSEEN0[w.u]||0,isNew=m=>seen&&Date.parse(m.timestamp)>seen,nNew=(d.media||[]).filter(isNew).length;
+  return `<div class="card lazy"><div class="row"><div class="sp"><div class="tt" dir="ltr" style="text-align:start">@${esc(w.u)}${nNew?` <span class="newp">${nNew} ${esc(T('newPost'))}</span>`:''}</div><div class="help" style="margin:2px 0 0" dir="auto">${esc(d.name||'')}</div></div>
    <button class="btn alt xs" data-act="wRef" data-v="${esc(w.u)}" ${busy?'disabled':''} aria-label="${esc(T('refresh'))}">${busy?'…':'↻'}</button><button class="btn alt xs" data-act="wDel" data-v="${w.id}" aria-label="${esc(T('wRemove'))}">✕</button></div>
-   ${d.username?`<div class="kpis"><div><b>${nf(s.f)}</b><span>${esc(T('followers'))}</span></div><div><b>${s.pw!=null?Math.round(s.pw*10)/10:'–'}</b><span>${esc(T('wPerWeek'))}</span></div><div><b>${s.hidden?'–':pct(s.eng)}</b><span>${esc(s.hidden?T('wHidden'):T('wEng'))}</span></div><div><b>${s.hidden?'–':nf(s.avgL)}</b><span>${esc(T('wAvgLikes'))}</span></div></div>
-    ${(d.media||[]).slice(0,open?12:3).map(miniPost).join('')}${(d.media||[]).length>3?`<button class="link" data-act="wOpen" data-v="u:${esc(w.u)}">${open?'−':'+'} ${esc(T('wRecent'))}</button>`:''}`:''}
+   ${d.username?`<div class="kpis"><div><b>${nf(s.f)}</b><span>${esc(T('followers'))}</span></div><div><b>${s.pw!=null?Math.round(s.pw*10)/10:'–'}</b><span>${esc(T('wPerWeek'))}</span></div><div><b>${s.hidden?'–':pct(s.eng)}</b><span>${esc(s.hidden?T('wHidden'):T('wEng'))}${myEng!=null&&!s.hidden?' · '+esc(T('youEng'))+' '+pct(myEng):''}</span></div><div><b>${s.hidden?'–':nf(s.avgL)}</b><span>${esc(T('wAvgLikes'))}</span></div></div>
+    ${(d.media||[]).slice(0,open?12:3).map(m=>miniPost(m,'u:'+w.u,isNew(m))).join('')}${(d.media||[]).length>3?`<button class="link" data-act="wOpen" data-v="u:${esc(w.u)}">${open?'−':'+'} ${esc(T('wRecent'))}</button>`:''}`:''}
    ${r.err?`<div class="help" style="margin:8px 0 0">${esc(/not.*exist|cannot be found|no user/i.test(r.err)?T('wNotFound'):T('stErr')+' '+r.err)}</div>`:''}
    <div class="help" style="margin:6px 0 0">${esc(T('updated'))}: ${esc(when(r.at))}</div></div>`}).join(''):`<div class="note">${esc(T('wNone'))}</div>`}`}
 
@@ -70,8 +84,8 @@ function vWTags(c){return `<form class="catch" data-form="tagAdd" style="margin-
  <div class="help">${c.left!=null?`<b>${c.left}</b> ${esc(T('wTagsLeft'))} · `:''}${esc(T('wTagNote'))}</div>
  ${S.tags.length?S.tags.map(t=>{const r=c.t[t.t]||{},d=r.data||{},busy=WL.busy['tag:'+t.t],open=WL.open['t:'+t.t];
   return `<div class="card lazy"><div class="row"><div class="tt sp" dir="ltr" style="text-align:start">#${esc(t.t)}</div><button class="btn alt xs" data-act="tRef" data-v="${esc(t.t)}" ${busy?'disabled':''} aria-label="${esc(T('refresh'))}">${busy?'…':'↻'}</button><button class="btn alt xs" data-act="tDel" data-v="${t.id}" aria-label="${esc(T('wRemove'))}">✕</button></div>
-   ${(d.top||[]).length?`<span class="lbl" style="margin-top:10px">${esc(T('wTop'))}</span>${d.top.slice(0,open?12:3).map(miniPost).join('')}`:''}
-   ${open&&(d.recent||[]).length?`<span class="lbl" style="margin-top:10px">${esc(T('wRecent'))}</span>${d.recent.map(miniPost).join('')}`:''}
+   ${(d.top||[]).length?`<span class="lbl" style="margin-top:10px">${esc(T('wTop'))}</span>${d.top.slice(0,open?12:3).map(m=>miniPost(m,'t:'+t.t)).join('')}`:''}
+   ${open&&(d.recent||[]).length?`<span class="lbl" style="margin-top:10px">${esc(T('wRecent'))}</span>${d.recent.map(m=>miniPost(m,'t:'+t.t)).join('')}`:''}
    ${(d.top||[]).length?`<button class="link" data-act="wOpen" data-v="t:${esc(t.t)}">${open?'−':'+'} ${esc(T('wRecent'))}</button>`:''}
    ${r.err?`<div class="help" style="margin:8px 0 0">${esc(T('stErr')+' '+r.err)}</div>`:''}<div class="help" style="margin:6px 0 0">${esc(T('updated'))}: ${esc(when(r.at))}</div></div>`}).join(''):`<div class="note">${esc(T('wTagNone'))}</div>`}`}
 
@@ -124,7 +138,7 @@ async function diRun(force){if(DI.busy)return;const have=diToday();
  const recent=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'.ideahist')||'[]')}catch(e){return[]}})();
  const stars=S.ideaStars.slice(0,8).map(s=>s.idea),caps=S.stars.slice(0,8).map(s=>s.text);
  const day=new Date(Date.now()+3*36e5).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
- const user=who()+`\n\nToday is ${day} in Riyadh.\n${radarCtx()||'(No stats loaded yet.)'}\n`+(stars.length?`Ideas I saved before (my taste): ${stars.map(s=>'"'+s+'"').join(', ')}\n`:'')+(caps.length?`Captions I starred: ${caps.map(s=>'"'+s+'"').join(', ')}\n`:'')+(recent.length?`Don’t repeat these recent ideas: ${recent.slice(0,15).map(s=>'"'+s+'"').join(', ')}\n`:'')+
+ const user=who()+`\n\nToday is ${day} in Riyadh.\n${radarCtx()||'(No stats loaded yet.)'}\n`+(stars.length?`Ideas I saved before (my taste): ${stars.map(s=>'"'+s+'"').join(', ')}\n`:'')+(caps.length?`Captions I starred: ${caps.map(s=>'"'+s+'"').join(', ')}\n`:'')+(S.swipes.length?`Captions from other creators I saved (inspiration only, never copy): ${S.swipes.slice(0,8).map(s=>'"'+s.text.slice(0,120)+'"').join(', ')}\n`:'')+(recent.length?`Don’t repeat these recent ideas: ${recent.slice(0,15).map(s=>'"'+s+'"').join(', ')}\n`:'')+
   `\nGive me 3 post ideas for today, each doable today in Riyadh with my phone. Lean on what the numbers show works. Reply as JSON only: {"ideas":[{"idea":"one line","format":"Reel/Carousel/Story + length or slides","hook":"first words on screen, max 6 words","caption":"short City Boi caption, English, max 12 words, no hashtags","why":"one short line tied to the data"}]}`;
  try{const j=await AI.call('You plan Instagram posts for a Riyadh men’s fashion creator’s alter ego, City Boi. English only. Practical, specific, never generic.',user,{json:true,max:900,en:true});
   const o=AI.json(j.text),list=(o&&Array.isArray(o.ideas)?o.ideas:[]).map(x=>({idea:String(x.idea||'').trim(),format:String(x.format||'').trim(),hook:String(x.hook||'').trim(),caption:String(x.caption||'').replace(/^["“]|["”]$/g,'').trim(),why:String(x.why||'').trim()})).filter(x=>x.idea).slice(0,3);
@@ -146,11 +160,19 @@ function vIdeasToday(){const o=diToday(),list=o?o.list:[];
  ${DI.busy&&!list.length?`<div class="card"><div class="aiload"><span class="spark">✦</span> ${esc(T('aiThinking'))}<i></i><i></i><i></i></div></div>`:list.map((x,i)=>ideaCard(x,i)).join('')}
  <span class="lbl" style="margin-top:16px">${esc(T('dStarred'))} · ${S.ideaStars.length}</span>${S.ideaStars.length?S.ideaStars.map(x=>ideaCard(x,0,true)).join(''):`<div class="card"><div class="help" style="margin:0">${esc(T('dNoStars'))}</div></div>`}`}
 
+/* ---------- Home: my numbers (from the last My stats load) ---------- */
+function myNums(){const d=IG.get();if(!d||!d.me)return'';const c=igCalc(d),g=growth(7),sg=g==null?'':`<span class="gr ${g<0?'dn':''}">${g>=0?'▲ +':'▼ '}${nf(Math.abs(g))}</span> ${esc(T('vsWeek'))}`;
+ return `<div class="card tile t-mint"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('myNums'))}</span><button class="link" data-act="goStats">${esc(T('myOpen'))} →</button></div>
+ <div class="row" style="gap:10px;align-items:baseline;margin-top:6px"><div class="bignum" style="margin:0">${nf(c.f)}</div><span class="help" style="margin:0">${esc(T('followers'))} ${sg}</span></div>
+ <div class="myn kpis" style="margin-top:10px">${[[c.eng,'engRate',pct],[c.av,'avgViews',nf],[c.save,'saveRate',pct]].map(x=>`<div><b>${x[0]==null?'–':x[2](x[0])}</b><span>${esc(T(x[1]))}</span></div>`).join('')}</div></div>`}
+
 /* ---------- hooks: City Boi → Today, Home, Agencies → Watchlist ---------- */
 const _vBToday=vBToday;vBToday=function(){setTimeout(()=>diRun(false),50);return vIdeasToday()+_vBToday()};
 const _homeExtra2=homeExtra;homeExtra=function(){const o=diToday(),x=o&&o.list[0];if(!o)setTimeout(()=>diRun(false),50);
- return (x?`<div class="card tile t-butter"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('dIdeas'))}</span><button class="link" data-act="goIdeas">${esc(T('dSee'))} →</button></div><div class="big2" dir="ltr" style="text-align:start">${esc(x.idea)}</div>${x.hook?`<div class="help" style="margin:4px 0 0" dir="ltr">${esc(T('dHook'))}: ${esc(x.hook)}</div>`:''}</div>`:'')+_homeExtra2()};
-ASUBS.push(['watch','aWatch']);
+ return myNums()+(x?`<div class="card tile t-butter"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('dIdeas'))}</span><button class="link" data-act="goIdeas">${esc(T('dSee'))} →</button></div><div class="big2" dir="ltr" style="text-align:start">${esc(x.idea)}</div>${x.hook?`<div class="help" style="margin:4px 0 0" dir="ltr">${esc(T('dHook'))}: ${esc(x.hook)}</div>`:''}</div>`:'')+_homeExtra2()};
+/* Agencies order (v6.0): Watchlist (with Trends inside), My stats, Agencies, Saved. PR tracker and News are gone; their saved data stays in your backup. */
+ASUBS.splice(0,ASUBS.length,['watch','aWatch'],['stats','aStats'],['ag','aAg'],['saves','aSaves']);
+if(!ASUBS.some(x=>x[0]===asub))asub='watch';
 const _vAg2=vAg;vAg=function(){if(asub!=='watch')return _vAg2();const chips=ASUBS.map(x=>`<button class="chip${asub===x[0]?' on':''}" data-act="asub" data-v="${x[0]}">${esc(T(x[1]))}</button>`).join('');
  return `<section class="hero"><div class="kick">${esc(T('agencies'))}</div><h2>${esc(T('aWatch'))}</h2></section><div class="chips sticky">${chips}</div>`+vWatch()};
 VIEWS.agencies=vAg;
@@ -161,7 +183,27 @@ document.addEventListener('submit',e=>{const f=e.target.dataset.form;if(f!=='wat
  if(f==='tagAdd'){const i=$('tagIn'),t=cleanT(i.value);if(!/^[a-z0-9_]{1,60}$/.test(t)){SAFE.toast(T('wTagPh'),'error');return}
   if(!S.tags.some(x=>x.t===t)){add('tags',{t});WL.push();WL.load('tag',t,false)}i.value='';render(1)}});
 
+/* the caption writer also learns from captions saved from others (inspiration only) */
+const _cwPrompt=cwPrompt;cwPrompt=function(avoid){const t=_cwPrompt(avoid),sw=S.swipes.slice(0,10).map(x=>'"'+x.text.slice(0,140)+'"');
+ return sw.length?t.replace('\nReturn JSON only:',`\nCaptions from other creators I saved (study their structure and rhythm only, never copy words or phrases): ${sw.join(', ')}\nReturn JSON only:`):t};
+
+/* Settings: which device this is, so the two device codes aren't confusing */
+const _settings2=settings;settings=function(){const h=_settings2(),pwa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ const line=`<div class="help" style="margin:10px 0 0">${esc(T('thisDevice'))}: <b>${esc(T(pwa?'devHome':'devSafari'))}</b> · ${esc(T('devCode'))}: <span dir="ltr" style="font-family:ui-monospace,Menlo,monospace">${esc(AI.tok().slice(0,8))}…</span><br>${esc(T('devNote'))}</div>`;
+ const k='<span class="lbl">'+esc(T('about'))+'</span>';return h.includes(k)?h.replace(k,line+k):h};
+
 Object.assign(A,{
+ goStats(){asub='stats';try{localStorage.setItem(KEY+'.asub','stats')}catch(e){}A.tab('agencies')},
+ swStar(v){const[kind,name,id]=v.split(':'),c=WL.get(),r=kind==='u'?c.u[name]:c.t[name],d=r&&r.data||{},m=(kind==='u'?d.media||[]:[...(d.top||[]),...(d.recent||[])]).find(x=>x.id===id);
+  if(!m||!m.caption)return;const s=swOf(m.caption);
+  if(s){forget(S.swipes,s.id);SAFE.toast(T('dUnsaved'),'info')}
+  else{S.swipes.unshift({id:uid(),ts:now(),mod:now(),text:m.caption,from:kind==='u'?'@'+name:'#'+name,likes:m.like_count??null,date:String(m.timestamp||'').slice(0,10),link:m.permalink||''});SAFE.toast(T('swSaved'),'success')}
+  save();render(1)},
+ async swDel(v){if(await SAFE.ask(T('dSure'),'',T('wRemove'))){forget(S.swipes,v);save();render(1)}},
+ async swPat(){if(S.swipes.length<3){SAFE.toast(T('swNeed'),'info');return}const run=aiOpen(T('swPat').replace('✦ ',''));
+  const user=who()+`\n\nThese are captions from other creators that I saved because I liked them:\n${S.swipes.slice(0,30).map(x=>`- ${x.from}${x.likes!=null?' ('+x.likes+' likes)':''}: "${x.text.slice(0,300)}"`).join('\n')}\n\nWhat do the best ones have in common? Look at length, first words, emojis, questions, line breaks, tone, calls to action. Give 5 short bullets, then "Try in City Boi’s voice:" with 3 example captions of my own (6 words or fewer, never copying theirs).`;
+  try{const j=await AI.call('You study Instagram captions. Be specific and short.',user,{max:900,en:true});aiFill(run,`<div class="aitext" dir="auto">${fmt(j.text)}</div><button class="btn wide" data-act="aiCopy">${esc(T('copy'))}</button>${foot(j)}`);AI.last=j.text}
+  catch(e){aiFill(run,fbNote(e))}},
  wsub(v){wsub=v;try{localStorage.setItem(KEY+'.wsub',v)}catch(e){}if(v==='tags')WL.left();render(1)},
  wRef(v){WL.load('user',v,true)},
  tRef(v){WL.load('tag',v,true)},

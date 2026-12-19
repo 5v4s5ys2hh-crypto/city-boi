@@ -148,9 +148,9 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.img||!t.fi
  shrink(t.files[0],u=>{it.img=u;touch(it);save();const p=t.closest('.photo');if(p)p.innerHTML=`<img src="${u}" alt="">`;})});
 
 /* ---------- views ---------- */
-let lsub='prof';try{lsub=localStorage.getItem(KEY+'.lsub')||'prof'}catch(e){}
-const LSUBS=[['prof','lProf'],['col','lCol'],['face','lFace'],['glass','lGlass'],['jew','lJew'],['groom','lGroom'],['buy','lBuy'],['fits','lFits']];
-if(!LSUBS.some(x=>x[0]===lsub))lsub='prof';
+let lsub='col';try{lsub=localStorage.getItem(KEY+'.lsub')||'col'}catch(e){}
+const LSUBS=[['col','lCol'],['face','lFace'],['glass','lGlass'],['buy','lBuy'],['fits','lFits']]; // Profile, Jewellery and Grooming removed (v6.0)
+if(!LSUBS.some(x=>x[0]===lsub))lsub='col';
 const sw_=(c,big)=>`<span class="swatch${big?' big':''}" style="--c:${c[1]}"><i></i><span>${esc(S.lang==='ar'?c[2].ar:c[0])}</span></span>`;
 const guide=(t,body,tint)=>`<div class="card${tint?' tile t-'+tint:''}"><span class="lbl">${esc(t)}</span><div dir="auto">${body}</div></div>`;
 

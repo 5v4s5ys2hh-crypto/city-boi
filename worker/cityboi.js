@@ -54,7 +54,7 @@ const PARTS={
   async posts(env,ig){
     const media=((await g(env,'/'+ig+'/media',{fields:'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url',limit:'18'})).data||[]).slice(0,18);
     const FULL='views,reach,saved,shares,total_interactions,follows,profile_visits',MID='views,reach,saved,shares,total_interactions';
-    await pool(media,5,async m=>{m.caption=String(m.caption||'').slice(0,160);
+    await pool(media,5,async m=>{m.caption=String(m.caption||'').slice(0,1000);
       m.ins=await tryMetrics(env,m.id,m.media_product_type==='REELS'?[MID,'reach,saved,total_interactions']:[FULL,MID])});
     return{media}},
   async audience(env,ig){const aud={},jobs=[];
@@ -83,7 +83,7 @@ async function lookupUser(env,name){const ig=await igId(env);
   const lite=f('id,caption,like_count,comments_count,timestamp,media_type,permalink,media_url');let j;
   if(await env.SUBS.get('meta:bdlite'))j=await g(env,'/'+ig,{fields:lite});
   else try{j=await g(env,'/'+ig,{fields:f('id,caption,like_count,comments_count,timestamp,media_type,media_product_type,permalink,media_url,thumbnail_url')})}
-  catch(e){if(!/field/i.test(String(e.message)))throw e;j=await g(env,'/'+ig,{fields:lite});await env.SUBS.put('meta:bdlite','1',{expirationTtl:2592000})}const u=j.business_discovery||{};u.media=((u.media||{}).data||[]).map(m=>Object.assign(m,{caption:String(m.caption||'').slice(0,200)}));return u}
+  catch(e){if(!/field/i.test(String(e.message)))throw e;j=await g(env,'/'+ig,{fields:lite});await env.SUBS.put('meta:bdlite','1',{expirationTtl:2592000})}const u=j.business_discovery||{};u.media=((u.media||{}).data||[]).map(m=>Object.assign(m,{caption:String(m.caption||'').slice(0,1000)}));return u}
 async function tagsUsed(env){const o=await KV.get(env,'ig:tagsused')||{},cut=Date.now()-7*864e5;for(const k of Object.keys(o))if(o[k]<cut)delete o[k];return o}
 async function lookupTag(env,tag){const ig=await igId(env),used=await tagsUsed(env);
   if(!used[tag]&&Object.keys(used).length>=30)throw Object.assign(new Error('tag limit'),{code:429});
@@ -91,7 +91,7 @@ async function lookupTag(env,tag){const ig=await igId(env),used=await tagsUsed(e
   if(!id){const s=await g(env,'/ig_hashtag_search',{user_id:ig,q:tag});id=((s.data||[])[0]||{}).id;if(!id)throw new Error('Hashtag not found');await env.SUBS.put('ig:tagid:'+tag,id)}
   if(!used[tag]){used[tag]=Date.now();await KV.put(env,'ig:tagsused',used)}
   const fields='id,caption,media_type,like_count,comments_count,permalink,timestamp,media_url';
-  const get=async e=>{try{return((await g(env,'/'+id+'/'+e,{user_id:ig,fields,limit:'12'})).data||[]).map(m=>Object.assign(m,{caption:String(m.caption||'').slice(0,200)}))}catch(x){return[]}};
+  const get=async e=>{try{return((await g(env,'/'+id+'/'+e,{user_id:ig,fields,limit:'12'})).data||[]).map(m=>Object.assign(m,{caption:String(m.caption||'').slice(0,1000)}))}catch(x){return[]}};
   const[top,recent]=await Promise.all([get('top_media'),get('recent_media')]);return{tag,top,recent,left:30-Object.keys(used).length}}
 
 async function cached(env,key,fresh,maxAge,fn){const hit=await KV.get(env,key);if(hit&&Date.now()-hit.at<(fresh?10*6e4:maxAge))return hit;

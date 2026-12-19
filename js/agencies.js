@@ -89,8 +89,7 @@ if(!S.scroll||typeof S.scroll!=='object')S.scroll={};
 
 let asub='trends',pF='active';
 try{asub=localStorage.getItem(KEY+'.asub')||'trends'}catch(e){}
-const ASUBS=[['trends','aTrends'],['saves','aSaves'],['ag','aAg'],['pr','aPR'],['news','aNews']];
-if(!ASUBS.some(x=>x[0]===asub))asub='trends';
+const ASUBS=[['ag','aAg'],['saves','aSaves']]; // the final order is set in radar.js (PR tracker and News removed in v6.0)
 
 const weekKey=()=>ds(weekStart(new Date(ryToday()+'T12:00:00')));
 function nextScroll(){const t=ryToday(),dow=new Date(t+'T12:00:00').getDay();let d=addDays(t,(4-dow+7)%7);const [tm]=clearOfPrayer(d,'21:30');return[d,tm]} // Thursday night
@@ -131,7 +130,7 @@ function vAgList(){
  const list=S.agencies.map(a=>`<div class="card lazy ag"><div class="row"><div class="sp"><div class="tt" dir="auto">${esc(a.name||T('agName'))}</div><div class="help" style="margin:2px 0 0">${esc(T(KINDS.find(k=>k[0]===a.kind)?.[1]||'kNet'))} · ${esc(a.city||'')}</div></div><button class="btn alt xs" data-act="agEdit" data-v="${a.id}">${esc(T('editThis'))}</button></div>
   ${a.brands?`<div class="kws">${a.brands.split(',').map(b=>b.trim()).filter(Boolean).map(b=>`<span class="kw">${esc(b)}</span>`).join('')}</div>`:''}
   ${a.contact||a.email?`<div class="help" style="margin:8px 0 0" dir="auto">${esc([a.contact,a.email].filter(Boolean).join(' · '))}</div>`:''}
-  <div class="row wrap" style="margin-top:10px">${ext(gq(a.name+' Saudi Arabia clients'),T('search')+' ↗','btn alt xs')}${a.ig?ext(igUrl(a.ig),'IG ↗','btn alt xs'):''}<button class="btn gold xs" data-act="pitchFrom" data-v="${a.id}">${esc(T('pitchThem'))}</button><span class="sp"></span><span class="help" style="margin:0">${esc(T('lastChecked'))}: ${esc(a.checked?fmtDay(a.checked):T('never'))}</span></div></div>`).join('');
+  <div class="row wrap" style="margin-top:10px">${ext(gq(a.name+' Saudi Arabia clients'),T('search')+' ↗','btn alt xs')}${a.ig?ext(igUrl(a.ig),'IG ↗','btn alt xs'):''}<span class="sp"></span><span class="help" style="margin:0">${esc(T('lastChecked'))}: ${esc(a.checked?fmtDay(a.checked):T('never'))}</span></div></div>`).join('');
  return `<div class="note">${esc(T('agNote'))}</div>${list}<button class="btn alt wide" data-act="agNew">+ ${esc(T('addAgency'))}</button>`}
 
 function agSheet(a){const k=`<select class="in" data-f="agencies.${a.id}.kind">${KINDS.map(x=>`<option value="${x[0]}"${a.kind===x[0]?' selected':''}>${esc(T(x[1]))}</option>`).join('')}</select>`;
@@ -164,8 +163,6 @@ function pitchMsg(p){const h='@'+(S.handle||'faisal.moh_'),b=(p&&p.brand)||'[bra
  :`Hi ${n},\n\nI’m Faisal (${h}), a men’s fashion creator in Riyadh. My content mixes quiet luxury with humour, and my audience follows fashion and city life.\n\nI’d love to work with ${b} on [event / launch / campaign]. My idea: [one-line City Boi concept].\n\nHappy to send my media kit and last-30-day stats.\n\nThanks,\nFaisal`}
 
 /* Home: follow-ups due today */
-const _homeExtra=homeExtra;
-homeExtra=function(){const due=dueList();return (due.length?`<div class="card tile t-pink"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('dueNow'))}</span><button class="link" data-act="goPR">${esc(T('aPR'))} →</button></div>${due.slice(0,4).map(pRow).join('')}</div>`:'')+_homeExtra()};
 
 VIEWS.agencies=vAg;
 
