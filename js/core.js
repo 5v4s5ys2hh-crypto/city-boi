@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi shares a web address with Big Plans, so every key here starts with "cityboi_". */
-const APP_VERSION='4.0';          // keep in step with V in sw.js
+const APP_VERSION='5.0';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,7 +41,7 @@ let lineI=Math.floor(Date.now()/864e5)%LINES.length;
 function greet(){const h=new Date().getHours();return h<12?T('morning'):h<17?T('afternoon'):T('evening')}
 function today(){return new Date().toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
 
-const PARTS_DONE=4;
+const PARTS_DONE=5;
 function vHome(){
  const parts=[1,2,3,4,5].map(n=>`<li class="${n<=PARTS_DONE?'done':''}"><span class="pn">${n}</span><span>${esc(T('p'+n))}</span><span class="pill ${n<=PARTS_DONE?'ok':n===PARTS_DONE+1?'nx':''}">${n<=PARTS_DONE?T('ready'):n===PARTS_DONE+1?T('next'):T('later')}</span></li>`).join('');
  return `<section class="hero"><div class="kick">${esc(today())}</div><h2>${esc(greet())}, <i>${esc(S.lang==='ar'?'سيتي بوي':'City Boi')}</i>.</h2><div class="sub">${esc(T('tagline'))}</div></section>

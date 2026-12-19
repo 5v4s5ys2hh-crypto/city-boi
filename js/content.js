@@ -126,7 +126,7 @@ const PROMPTS={
  cal:()=>who()+'\n\nHere is what is ready to post: '+(approvedTitles().join('; ')||'[list your ready posts]')+'. Plan my posting days and times for the next 7 days in Riyadh time, best times for a Saudi audience, without making up any numbers.',
  style:()=>'My editing rules for this video:\n- '+S.style.filter(s=>s.on).map(s=>s.name+': '+s.desc).join('\n- ')+'\nSound pool (never the same sound twice in a row): '+S.sounds.filter(s=>s.on).map(s=>s.name+' '+s.use).join(', ')+'.\n\nWrite edit notes for my editor using these rules for this shot list: [paste].'
 };
-const promptBtn=k=>`<button class="btn gold wide" data-act="cPrompt" data-v="${k}">✦ ${esc(T('copyPrompt'))}</button>`;
+const promptBtn=k=>`<div class="row pbtns"><button class="btn gold sp" data-act="aiPrompt" data-v="${k}">${esc(T('aiAsk'))}</button><button class="btn alt sp" data-act="cPrompt" data-v="${k}">${esc(T('copyPromptShort'))}</button></div>`;
 
 /* ---------- Home widgets: idea catcher, today's to-dos and the four tiles ---------- */
 function homeExtra(){

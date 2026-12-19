@@ -228,6 +228,19 @@ a.kw{text-decoration:none}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .prow{cursor:pointer}.s-idea{background:var(--line)}.s-sent{background:var(--lilac)}.s-replied{background:var(--butter)}.s-talking{background:var(--pink)}.s-booked,.s-done{background:var(--mint)}.s-no{background:var(--line);opacity:.7}
 .ag .kws{margin-top:10px}
+
+/* Part 5: AI */
+.pbtns{margin-top:12px}.pbtns .btn{min-width:0}
+.aiload{display:flex;align-items:center;gap:8px;padding:22px 4px;color:var(--muted);font-weight:600}
+.aiload i{width:7px;height:7px;border-radius:50%;background:var(--butter);animation:dot 1s ease-in-out infinite}.aiload i:nth-of-type(2){animation-delay:.15s;background:var(--pink)}.aiload i:nth-of-type(3){animation-delay:.3s;background:var(--lilac)}
+.spark{display:inline-block;animation:spin 2.4s linear infinite;color:var(--ink)}
+@keyframes dot{50%{transform:translateY(-6px);opacity:.5}}@keyframes spin{to{transform:rotate(360deg)}}
+.aitext{margin-top:12px;font-size:16px;line-height:1.55}.aitext p{margin:0 0 10px}
+.ai-ul{margin:4px 0 12px;padding-inline-start:20px}.ai-ul li{margin:0 0 6px}
+.srcs{display:flex;flex-wrap:wrap;gap:6px}.srcs a{font:600 13px var(--sans);padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aifoot{margin-top:14px;font-size:13px;color:var(--muted)}
+.kwb{border:0;cursor:pointer}.kwb:disabled{background:var(--mint)}
+.vb{font:700 11px var(--sans);padding:5px 8px;border-radius:999px;color:var(--tink);margin-inline-start:6px}.v-yes{background:var(--mint)}.v-almost{background:var(--butter)}.v-rethink{background:var(--pink)}
 /* drawings */
 .art{display:block;color:var(--tink)}
 .facehero{display:flex;align-items:center;gap:14px}.face.big{flex:none;width:84px;height:106px}
@@ -286,6 +299,7 @@ main:not([data-anim="0"]) .fc.on{animation:pop .5s cubic-bezier(.3,1.6,.5,1) .15
 <script src="js/cityboi.js"></script>
 <script src="js/art.js"></script>
 <script src="js/agencies.js"></script>
+<script src="js/ai.js"></script>
 <script>
 render();
 addEventListener('glass:ready',renderNav);

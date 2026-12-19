@@ -9,14 +9,14 @@ Object.assign(WORDS.en,{
  doneWeek:'Done this week',doneWeekOk:'Done ✓ this week',nextCheck:'Next check',addCal:'Add to Calendar',calNote:'Times skip 15 min before to 30 min after each prayer (Riyadh).',
  saveLink:'Save a post by link',saveShot:'Save a screenshot',linkPh:'Paste the post link',whyWorks:'Why it works',myVersion:'My City Boi version',toIdea:'Make it an idea',ideaMade:'Added to your ideas',noSaves:'Nothing saved yet. Paste a link or add a screenshot.',
  creators:'Creators to watch',addCreator:'Add a creator',handle:'Handle',noCreators:'No creators yet. Add people whose posts you study.',platIG:'Instagram',platTT:'TikTok',open:'Open',
- agNote:'These are real agency names. Brands they handle change often, so add them yourself once you confirm, and tap “Checked today”. Part 5 can help look them up with sources.',
+ agNote:'These are real agency names. Brands they handle change often, so add them yourself once you confirm, and tap “Checked today”. Or tap Edit → Find brands to look them up with sources.',
  search:'Search',brands:'Brands they handle',brandsPh:'Add as you confirm them',contact:'Contact person',email:'Email',checked:'Checked today',lastChecked:'Last checked',never:'never',pitchThem:'Pitch them',addAgency:'Add an agency',agName:'Agency name',kind:'Type',city:'Cities',notes:'Notes',
  kNet:'Ad network',kPR:'PR',kInf:'Creators and influencers',kStudio:'Creative studio',kMedia:'Media',
  newPitch:'New pitch',brand:'Brand',agency:'Agency',channel:'Sent by',sentOn:'Sent on',followUp:'Follow up on',time:'Time',
  stIdea:'Idea',stSent:'Sent',stReplied:'Replied',stTalking:'Talking',stBooked:'Booked',stDone:'Done',stNo:'No for now',
  dueNow:'Follow-ups due',noDue:'Nothing due. Nice.',noPitches:'No pitches yet. Tap “New pitch”.',pitchText:'Copy a pitch message',pitchCopied:'Pitch copied. Fill in the brackets.',
  movedPrayer:'Moved out of prayer time',allSt:'All',active:'Active',
- newsNote:'Open these for agency and campaign news. In Part 5 the app will sum it up for you.',
+ newsNote:'Open these for agency and campaign news. Or tap the button above for a summary with sources.',
  prayerToday:'Today’s prayer times (Riyadh)'
 });
 Object.assign(WORDS.ar,{
@@ -27,14 +27,14 @@ Object.assign(WORDS.ar,{
  doneWeek:'خلصته هالأسبوع',doneWeekOk:'تم ✓ هالأسبوع',nextCheck:'الموعد الجاي',addCal:'أضف للتقويم',calNote:'الأوقات تتجنب من ١٥ دقيقة قبل كل صلاة إلى ٣٠ دقيقة بعدها (الرياض).',
  saveLink:'احفظ بوست برابط',saveShot:'احفظ سكرين شوت',linkPh:'الصق رابط البوست',whyWorks:'ليش ناجح',myVersion:'نسختي كسيتي بوي',toIdea:'حوّله فكرة',ideaMade:'انضاف لأفكارك',noSaves:'ما حفظت شي للحين. الصق رابط أو أضف سكرين شوت.',
  creators:'صناع محتوى تتابعهم',addCreator:'أضف صانع محتوى',handle:'اليوزر',noCreators:'ما فيه أحد للحين. أضف الناس اللي تدرس محتواهم.',platIG:'انستقرام',platTT:'تيك توك',open:'افتح',
- agNote:'هذي أسماء وكالات حقيقية. الماركات اللي يمسكونها تتغير كثير، فأضفها بنفسك بعد ما تتأكد، واضغط «تحققت اليوم». الجزء ٥ يساعدك تدورها مع المصادر.',
+ agNote:'هذي أسماء وكالات حقيقية. الماركات اللي يمسكونها تتغير كثير، فأضفها بنفسك بعد ما تتأكد، واضغط «تحققت اليوم». أو اضغط تعديل ← دوّر الماركات عشان تدورها مع المصادر.',
  search:'ابحث',brands:'الماركات اللي يمسكونها',brandsPh:'أضفها بعد ما تتأكد',contact:'الشخص المسؤول',email:'الإيميل',checked:'تحققت اليوم',lastChecked:'آخر تحقق',never:'أبد',pitchThem:'راسلهم',addAgency:'أضف وكالة',agName:'اسم الوكالة',kind:'النوع',city:'المدن',notes:'ملاحظات',
  kNet:'شبكة إعلانية',kPR:'علاقات عامة',kInf:'صناع محتوى ومؤثرين',kStudio:'استوديو إبداعي',kMedia:'ميديا',
  newPitch:'عرض جديد',brand:'الماركة',agency:'الوكالة',channel:'أرسلته عبر',sentOn:'تاريخ الإرسال',followUp:'تابع يوم',time:'الوقت',
  stIdea:'فكرة',stSent:'أرسلت',stReplied:'ردوا',stTalking:'نتكلم',stBooked:'تم الاتفاق',stDone:'خلص',stNo:'لا حالياً',
  dueNow:'متابعات مستحقة',noDue:'ما فيه شي مستحق. حلو.',noPitches:'ما فيه عروض للحين. اضغط «عرض جديد».',pitchText:'انسخ رسالة عرض',pitchCopied:'انسخت الرسالة. عبّ اللي بين الأقواس.',
  movedPrayer:'تحرك عن وقت الصلاة',allSt:'الكل',active:'الشغالة',
- newsNote:'افتح هذي لأخبار الوكالات والحملات. في الجزء ٥ التطبيق بيلخصها لك.',
+ newsNote:'افتح هذي لأخبار الوكالات والحملات. أو اضغط الزر فوق عشان تاخذ ملخص مع المصادر.',
  prayerToday:'أوقات الصلاة اليوم (الرياض)'
 });
 
