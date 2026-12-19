@@ -212,6 +212,22 @@ pre.body{white-space:pre-wrap;font:400 16px/1.6 var(--sans);margin:14px 0}
 .card-sheet h2{font-size:26px}
 .btn:disabled,.btn[disabled]{opacity:.45;pointer-events:none}
 
+
+/* Part 4: agencies */
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.qbtn{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:58px;padding:10px 12px;border-radius:18px;color:var(--tink);font:600 14px/1.25 var(--sans);text-decoration:none;transition:transform .18s}
+.qbtn:active{transform:scale(.95)}.qbtn span{opacity:.6}
+.q-pink{background:var(--pink)}.q-lilac{background:var(--lilac)}.q-mint{background:var(--mint)}.q-butter{background:var(--butter)}
+a.kw{text-decoration:none}
+.pray{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}.pray div{display:flex;flex-direction:column;gap:2px;padding:8px 2px;border-radius:12px;background:color-mix(in srgb,var(--mint) 22%,transparent)}
+.pray b{font:600 15px var(--sans)}.pray span{font-size:12px;color:var(--muted)}
+.save{display:flex;gap:12px;align-items:flex-start}.save .in{margin-top:8px}
+.shot{display:flex;align-items:center;justify-content:center;margin-top:10px;cursor:pointer}
+.pl{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 12px var(--sans);color:var(--tink);background:var(--pink)}.pl.tt{background:var(--lilac)}
+.brow .in{margin-top:6px}.brow .col{display:flex;flex-direction:column;align-items:center;gap:4px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.prow{cursor:pointer}.s-idea{background:var(--line)}.s-sent{background:var(--lilac)}.s-replied{background:var(--butter)}.s-talking{background:var(--pink)}.s-booked,.s-done{background:var(--mint)}.s-no{background:var(--line);opacity:.7}
+.ag .kws{margin-top:10px}
 /* drawings */
 .art{display:block;color:var(--tink)}
 .facehero{display:flex;align-items:center;gap:14px}.face.big{flex:none;width:84px;height:106px}
@@ -269,6 +285,7 @@ main:not([data-anim="0"]) .fc.on{animation:pop .5s cubic-bezier(.3,1.6,.5,1) .15
 <script src="js/looks.js"></script>
 <script src="js/cityboi.js"></script>
 <script src="js/art.js"></script>
+<script src="js/agencies.js"></script>
 <script>
 render();
 addEventListener('glass:ready',renderNav);
