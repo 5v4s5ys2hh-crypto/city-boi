@@ -7,7 +7,7 @@ Object.assign(WORDS.en,{
  firstGuess:'First guess from your photos. Confirm it in daylight with no filter.',
  inOneLine:'In one line',editThis:'Edit',resetText:'Back to the original',
  nearFace:'Best near your face',accent:'Your accent',testFirst:'Test before buying',bottoms:'For trousers and shoes',combos:'Outfit combos',
- colourCard:'Show my colour card',colourCardNote:'Hold this up next to the piece in the shop.',
+ colourCard:'Show my colour card',seasonT:'Your season',seasonIs:'Deep Autumn',seasonWhy:'Your palette is deep, warm and rich, slightly muted: that’s Deep Autumn. Deep Winter is the close neighbour. Daylight mirror test: if pure black, bright white and icy pink look sharper on you than cream, camel and olive, lean Winter.',sNeutral:'Neutrals (your base)',sGreen:'Greens',sRed:'Reds and oranges',sGold:'Yellows and golds',sBlue:'Blues and purples',sBold:'Accents for one bold piece',sThobe:'Winter thobe colours',sWinter:'If you’re Deep Winter instead',colourCardNote:'Hold this up next to the piece in the shop.',
  whiteCream:'White or cream?',whiteCreamHow:'In daylight with no filter, hold a stark white tee under your chin, then a cream one. Whichever makes your skin look clearer wins.',
  white:'White',cream:'Cream',notYet:'Not tested yet',winnerIs:'Winner',
  metalTitle:'Your metals',metalIs:'Silver and white gold',
@@ -34,7 +34,7 @@ Object.assign(WORDS.ar,{
  firstGuess:'تخمين أول من صورك. تأكد منه في ضوء النهار بدون فلتر.',
  inOneLine:'بسطر واحد',editThis:'عدّل',resetText:'رجّع الأصل',
  nearFace:'أحسن شي قريب من وجهك',accent:'لونك المميز',testFirst:'جرّبه قبل تشتري',bottoms:'للبناطيل والجزم',combos:'تنسيقات',
- colourCard:'اعرض بطاقة ألواني',colourCardNote:'ارفعها جنب القطعة في المحل.',
+ colourCard:'اعرض بطاقة ألواني',seasonT:'فصلك',seasonIs:'خريف غامق',seasonWhy:'ألوانك غامقة ودافية وغنية وهادية شوي: هذا الخريف الغامق. الشتاء الغامق قريب منه. جرّب قدام المراية في ضوء النهار: إذا الأسود الصافي والأبيض الناصع والوردي الثلجي طلعوا أحلى عليك من الكريمي والجملي والزيتي، فأنت أقرب للشتاء.',sNeutral:'المحايدة (أساسك)',sGreen:'الأخضر',sRed:'الأحمر والبرتقالي',sGold:'الأصفر والذهبي',sBlue:'الأزرق والبنفسجي',sBold:'لقطعة وحدة جريئة',sThobe:'ألوان الثياب الشتوية',sWinter:'إذا طلعت شتاء غامق',colourCardNote:'ارفعها جنب القطعة في المحل.',
  whiteCream:'أبيض ولا كريمي؟',whiteCreamHow:'في ضوء النهار بدون فلتر، حط تيشيرت أبيض صافي تحت ذقنك، بعدين كريمي. اللي يخلي بشرتك أصفى هو الفايز.',
  white:'أبيض',cream:'كريمي',notYet:'ما جربته للحين',winnerIs:'الفايز',
  metalTitle:'معادنك',metalIs:'فضة وذهب أبيض',
@@ -77,6 +77,17 @@ const COLS={
  test:[['Mint','#b8e2c8',{ar:'نعناعي'}],['Lilac','#cdb7e6',{ar:'ليلكي'}],['Baby pink','#f4c6d0',{ar:'وردي فاتح'}],['Greyish beige','#c8bfb2',{ar:'بيج رمادي'}]],
  bottoms:[['Light-wash denim','#a9bdd6',{ar:'جينز فاتح'}],['White','#fafafa',{ar:'أبيض'}],['Stone','#d6cdbd',{ar:'حجري'}],['Grey','#9a9a9a',{ar:'رمادي'}],['Black','#141414',{ar:'أسود'}]]
 };
+/* v6.1: Faisal's season palette (Deep Autumn), added from his list */
+const SEASON=[
+ ['sNeutral',[['Espresso brown','#3b2418','بني إسبريسو'],['Coffee brown','#5a3d2b','بني قهوة'],['Taupe','#8b7d6b','توب'],['Warm charcoal','#45403b','فحمي دافي'],['Stone','#cfc4b0','حجري'],['Oatmeal','#d8cbb0','شوفاني'],['Ivory and cream','#f3ead3','عاجي وكريمي'],['Khaki','#b5a27a','كاكي'],['Dark denim navy','#22304a','كحلي جينز غامق']]],
+ ['sGreen',[['Olive','#6b6b2e','زيتي'],['Khaki green','#7d7a4f','أخضر كاكي'],['Forest green','#2e4a2e','أخضر غابة'],['Bottle green','#1f4433','أخضر قنينة'],['Moss','#6b7445','طحلبي'],['Deep teal','#1f5257','تيل غامق'],['Petrol blue-green','#1d4f5c','أزرق بترولي']]],
+ ['sRed',[['Burgundy','#6d1a2a','عنابي'],['Oxblood','#4f1418','دم الغزال'],['Brick red','#8f3b2b','أحمر طوبي'],['Rust','#a14a22','صدئي'],['Terracotta','#b45f3e','تيراكوتا'],['Burnt orange','#c2581f','برتقالي محروق'],['Paprika','#a8361f','بابريكا']]],
+ ['sGold',[['Mustard','#c09a2b','خردلي'],['Ochre','#b9822b','أوكر'],['Antique gold','#a8873d','ذهبي عتيق'],['Honey','#c8923a','عسلي'],['Caramel','#a8672f','كراميل']]],
+ ['sBlue',[['Navy','#1f2a44','كحلي'],['Ink blue','#1b2b4b','أزرق حبري'],['Slate blue','#4f6378','أزرق إردوازي'],['Denim blue','#3f5f86','أزرق جينز'],['Aubergine','#3d1f33','باذنجاني'],['Plum','#5b2a45','برقوقي']]],
+ ['sBold',[['Tomato red','#c8341f','أحمر طماطم'],['Emerald','#11704f','زمردي'],['Turquoise','#1e9a92','فيروزي'],['Saffron','#e0a21c','زعفراني']]],
+ ['sThobe',[['Espresso','#3b2418','إسبريسو'],['Bottle green','#1f4433','أخضر قنينة'],['Oxblood or burgundy','#5c1620','دم الغزال أو عنابي'],['Ink navy','#1b2640','كحلي حبري'],['Camel','#c19a6b','جملي'],['Taupe-grey','#8a8279','توب رمادي'],['Dark olive','#4b4d24','زيتي غامق']]],
+ ['sWinter',[['Pure black','#0d0d0d','أسود صافي'],['Bright white','#ffffff','أبيض ناصع'],['Royal blue','#2d4fb3','أزرق ملكي'],['Cobalt','#0047ab','كوبالت'],['True red','#c8102e','أحمر صريح'],['Emerald','#11704f','زمردي'],['Fuchsia','#c8247d','فوشي'],['Icy pink','#f3d6e4','وردي ثلجي']]]
+].map(([k,list])=>[k,list.map(([en,hex,ar])=>[en,hex,{ar}])]);
 const COMBOS=[
  {en:'White tee + powder-blue shirt + tan bomber + light denim',ar:'تيشيرت أبيض + قميص أزرق باودري + بومبر بيج + جينز فاتح'},
  {en:'Cream wide trousers + chocolate knit + white sneakers',ar:'بنطلون كريمي واسع + تريكو بني + سنيكرز بيضا'},
@@ -163,7 +174,9 @@ function vProf(){
  return `<div class="note">${esc(T('profNote'))}</div>`+PROFILE_DEF.map(([k,d],i)=>`<div class="card${i===0?' tile t-mint':''}"><div class="row"><span class="lbl sp" style="margin:0">${esc(L(PKEY[k]))}</span><button class="link" data-act="profEdit" data-v="${k}">${esc(T('editThis'))}</button></div><div class="${i===0?'big2':''}" dir="auto" style="margin-top:6px">${esc(S.profile[k]||L(d))}</div></div>`).join('')}
 
 function vCol(){const w=S.looks.wc||'';
- return `<div class="note">${esc(T('firstGuess'))}</div>
+ return `<div class="card tile t-lilac"><span class="lbl">${esc(T('seasonT'))}</span><div class="big2">${esc(T('seasonIs'))}</div><div class="help" style="margin:6px 0 0">${esc(T('seasonWhy'))}</div></div>
+ ${SEASON.map(([k,list])=>guide(T(k),`<div class="sws">${list.map(c=>sw_(c)).join('')}</div>`)).join('')}
+ <div class="note">${esc(T('firstGuess'))}</div>
  ${guide(T('nearFace'),`<div class="sws">${COLS.face.map(c=>sw_(c)).join('')}</div>`)}
  ${guide(T('accent'),`<div class="sws">${COLS.accent.map(c=>sw_(c)).join('')}</div><div class="help">${esc(S.lang==='ar'?'يمشي معك لأنه يعطي تباين مع ملامحك الغامقة. خله للقمصان والكابات.':'It works because it contrasts with your dark features. Keep it to shirts and caps.')}</div>`)}
  ${guide(T('bottoms'),`<div class="sws">${COLS.bottoms.map(c=>sw_(c)).join('')}</div>`)}
@@ -211,7 +224,7 @@ Object.assign(A,{
  profEdit(v){const d=PROFILE_DEF.find(x=>x[0]===v);if(!d)return;if(!S.profile[v])S.profile[v]=L(d[1]);
   open_(sheet(L(PKEY[v]),`<textarea class="in" data-o="profile.${v}" rows="8" dir="auto">${esc(S.profile[v])}</textarea><button class="btn alt wide" data-act="profReset" data-v="${v}">${esc(T('resetText'))}</button>`))},
  profReset(v){S.profile[v]='';S.profile.mod=now();save();$('sheet').innerHTML='';render(1)},
- colourCard(){const all=[...COLS.face,...COLS.accent];open_(`<div class="sheet card-sheet" data-act="closeSheet"><div><div class="row"><h2 class="sp">${esc(T('nearFace'))}</h2><button class="iconbtn" data-act="closeSheet" aria-label="${esc(T('close'))}">✕</button></div><p class="help">${esc(T('colourCardNote'))}</p><div class="sws big">${all.map(c=>sw_(c,1)).join('')}</div><span class="lbl">${esc(T('bottoms'))}</span><div class="sws big">${COLS.bottoms.map(c=>sw_(c,1)).join('')}</div></div></div>`)},
+ colourCard(){const all=[...COLS.face,...COLS.accent];open_(`<div class="sheet card-sheet" data-act="closeSheet"><div><div class="row"><h2 class="sp">${esc(T('nearFace'))}</h2><button class="iconbtn" data-act="closeSheet" aria-label="${esc(T('close'))}">✕</button></div><p class="help">${esc(T('colourCardNote'))}</p><div class="sws big">${all.map(c=>sw_(c,1)).join('')}</div><span class="lbl">${esc(T('bottoms'))}</span><div class="sws big">${COLS.bottoms.map(c=>sw_(c,1)).join('')}</div>${SEASON.filter(x=>x[0]!=='sWinter').map(([k,l])=>`<span class="lbl">${esc(T(k))}</span><div class="sws big">${l.map(c=>sw_(c,1)).join('')}</div>`).join('')}</div></div>`)},
  wcPick(v){S.looks.wc=S.looks.wc===v?'':v;S.looks.mod=now();save();render(1)},
  faceStart(){faceQ=[null,null,null];render(1)},
  faceA(v){const[n,a]=v.split(':');faceQ[+n]=a;render(1)},
