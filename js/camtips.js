@@ -74,13 +74,13 @@ Object.assign(A,{ctPick(v){ctOn=+v||0;try{localStorage.setItem(KEY+'.ct',ctOn)}c
 Object.assign(WORDS.en,{
  recipes:'Photo recipes',rcHelp:'Tap a photo box and pick the screenshot from your Photos. It stays on your phone and in your own backup.',
  rcAdd:'Add a recipe',rcName:'What is it? (e.g. Kasbah at sunset)',rcSet:'Settings (e.g. P · ISO 100 · Vivid · Daylight WB · +2/3)',rcBy:'From (e.g. @name on TikTok)',
- rcView:'See big',rcPhoto:'Add the photo',rcGuess:'my guess',lookT:'Where to look',
+ rcView:'See big',rcNote:'My notes (what worked for you)',keepT:'Keep your settings',rcPhoto:'Add the photo',rcGuess:'my guess',lookT:'Where to look',
  wbA:'Auto WB',wbD:'Daylight WB',wbC:'Cloudy WB',viv:'Vivid',fOn:'Flash on',fOff:'Flash off',exp:'Exposure'
 });
 Object.assign(WORDS.ar,{
  recipes:'وصفات الصور',rcHelp:'اضغط مربع الصورة واختر السكرين شوت من الصور. تبقى في جوالك ونسختك الاحتياطية بس.',
  rcAdd:'أضف وصفة',rcName:'وش هي؟ (مثلاً قصبة وقت الغروب)',rcSet:'الإعدادات (مثلاً P · ISO 100 · Vivid · Daylight WB · +2/3)',rcBy:'من (مثلاً ‎@name‎ على تيك توك)',
- rcView:'كبّر',rcPhoto:'أضف الصورة',rcGuess:'تخميني',lookT:'وين تطالع',
+ rcView:'كبّر',rcNote:'ملاحظاتي (وش ضبط معك)',keepT:'احفظ إعداداتك',rcPhoto:'أضف الصورة',rcGuess:'تخميني',lookT:'وين تطالع',
  wbA:'توازن أبيض تلقائي',wbD:'توازن Daylight',wbC:'توازن Cloudy',viv:'Vivid',fOn:'الفلاش شغال',fOff:'الفلاش طافي',exp:'التعريض'
 });
 
@@ -99,10 +99,14 @@ const RC={
  'seed-rc6':{t:{en:'Indoors, sun through the window',ar:'داخلي مع شمس من الشباك'},s:['P','ISO 100','viv','wbD','exp 0'],by:SH},
  'seed-rc7':{t:{en:'Detail on a table, bright day',ar:'تفاصيل على طاولة، نهار'},s:['P','ISO 100','viv','wbA','exp 0'],by:SH},
  'seed-rc8':{t:{en:'Evening portrait, flash look',ar:'بورتريه مسائي، لوك الفلاش'},s:['M','1/1600','f/3.5','ISO 100','wbC','viv','fOn'],g:['wbC','viv','fOn'],by:AR,
-  why:{en:'Read from her camera screen. Very fast shutter makes the background go dark, the flash keeps you bright. Cloudy, Vivid and flash are my reading of the small icons.',ar:'قريتها من شاشة كاميرتها. الغالق السريع مرة يغمّق الخلفية، والفلاش يخليك واضح. Cloudy وVivid والفلاش قراءتي للأيقونات الصغيرة.'}}
+  why:{en:'Read from her camera screen. Very fast shutter makes the background go dark, the flash keeps you bright. Cloudy, Vivid and flash are my reading of the small icons.',ar:'قريتها من شاشة كاميرتها. الغالق السريع مرة يغمّق الخلفية، والفلاش يخليك واضح. Cloudy وVivid والفلاش قراءتي للأيقونات الصغيرة.'}},
+ 'seed-rc9':{t:{en:'Soft everyday look',ar:'لوك يومي ناعم'},s:['M','1/400–1/640','f/4.5–f/5','ISO 100','wbC','My Colors: Neutral','Metering: Evaluative','AF: Face+Tracking','4:3'],by:{en:'bibi on TikTok, Canon SX740 HS (read from her camera menus)',ar:'bibi على تيك توك، كانون SX740 HS (من قوايم كاميرتها)'},
+  why:{en:'Neutral makes contrast and colour softer. She keeps ISO at 100 whenever she can, and changes the shutter until the light looks right.',ar:'Neutral يخفف التباين والألوان. هي تخلي الـ ISO على 100 كل ما قدرت، وتغيّر الغالق لين الإضاءة تضبط.'}},
+ 'seed-rc10':{t:{en:'Bright vacation day',ar:'يوم إجازة مشمس'},s:['M','1/1000','f/7.1','ISO 125'],by:{en:'activeaiah on TikTok (shown on a Canon G7X; works on your SX740 too)',ar:'activeaiah على تيك توك (على كانون G7X؛ يشتغل على SX740 بعد)'},
+  why:{en:'Too dark? Make the shutter slower: 1/800, then 1/600. Too bright? Faster.',ar:'غامقة؟ خل الغالق أبطأ: 1/800 بعدين 1/600. فاتحة زيادة؟ أسرع.'}}
 };
 if(!Array.isArray(S.recipes))S.recipes=[];
-if(!S.recipes.length&&!S.del['seed-rc1'])S.recipes=Object.keys(RC).map(id=>({id,seed:1,img:''}));
+Object.keys(RC).forEach(id=>{if(!S.recipes.some(x=>x.id===id)&&!S.del[id])S.recipes.push({id,seed:1,img:''})});
 const rcTok=k=>WORDS.en[k]?T(k):k.startsWith('exp ')?T('exp')+' '+k.slice(4):k;
 
 function rcCard(r){const d=RC[r.id];
@@ -111,10 +115,12 @@ function rcCard(r){const d=RC[r.id];
  if(d){const chips=d.s.map(k=>`<span class="rtag${(d.g||[]).includes(k)?' g':''}" dir="auto">${esc(rcTok(k))}${(d.g||[]).includes(k)?' *':''}</span>`).join('');
   return `<div class="card lazy rcp">${ph}<div class="sp"><div class="row"><div class="tt sp" dir="auto">${esc(L(d.t))}</div>${del}</div>
   <div class="rtags">${chips}</div>${d.why?`<p class="help" style="margin:8px 0 0">${esc(L(d.why))}</p>`:''}${d.g?`<p class="help" style="margin:4px 0 0">* ${esc(T('rcGuess'))}</p>`:''}
-  <p class="help rby" dir="auto">${esc(L(d.by))}</p>${r.img?`<button class="btn sm" data-act="rcView" data-v="${r.id}">${esc(T('rcView'))}</button>`:''}</div></div>`}
+  <p class="help rby" dir="auto">${esc(L(d.by))}</p>${inp('recipes.'+r.id+'.note',r.note||'',T('rcNote'))}${r.img?`<button class="btn sm" data-act="rcView" data-v="${r.id}">${esc(T('rcView'))}</button>`:''}</div></div>`}
  return `<div class="card lazy rcp">${ph}<div class="sp"><div class="row"><div class="sp">${inp('recipes.'+r.id+'.name',r.name||'',T('rcName'))}</div>${del}</div>
   ${inp('recipes.'+r.id+'.set',r.set||'',T('rcSet'))}${inp('recipes.'+r.id+'.by',r.by||'',T('rcBy'))}${r.img?`<button class="btn sm" data-act="rcView" data-v="${r.id}">${esc(T('rcView'))}</button>`:''}</div></div>`}
 
+const KEEP={en:'On your SX740: turn the dial to the mode (P, Av, Tv or M), set the camera like a recipe, and it should stay set after you turn it off. Check once: set it, turn off, turn on.\nSome Canons (like the G7X in the video) have a C on the dial: set everything, then MENU → Save Settings, and turn the dial to C any time to get it back. I don’t think the SX740 has C; if yours does, do that.\nIn M mode and the photo is too dark: make the shutter slower (1/1000 → 1/800 → 1/600), turning the same way each time. Too bright: faster.',
+ ar:'على SX740: حط القرص على الوضع (P أو Av أو Tv أو M)، اضبط الكاميرا مثل الوصفة، والمفروض تبقى مضبوطة بعد ما تطفيها. جرّبها مرة: اضبط، طفّ، شغّل.\nبعض كاميرات كانون (مثل G7X في الفيديو) فيها C على القرص: اضبط كل شي، بعدين MENU ← Save Settings، ولفّ القرص على C أي وقت ترجع لها. ما أظن SX740 فيها C؛ إذا كاميرتك فيها، سوّها.\nفي وضع M والصورة غامقة: خل الغالق أبطأ (1/1000 ← 1/800 ← 1/600)، لف بنفس الاتجاه كل مرة. فاتحة زيادة: أسرع.'};
 const LOOK={en:'Someone shooting you: look at the edge of the lens, not straight into its middle.\nSelfie with the screen flipped up: look at the lens, not at yourself on the screen.\nSelfie with a friend: look a little higher, at the top of the camera.\nMirror selfie: look at the mirror, not at the camera.',
  ar:'أحد يصورك: طالع طرف العدسة، مو نصها على طول.\nسيلفي والشاشة مقلوبة لفوق: طالع العدسة، مو نفسك في الشاشة.\nسيلفي مع خويك: طالع أعلى شوي، فوق الكاميرا.\nسيلفي المراية: طالع المراية، مو الكاميرا.'};
 const LOOKBY={en:'From user09923 on TikTok (shown on a Canon G7X; your SX740’s front looks different, so the idea is what counts).',ar:'من user09923 على تيك توك (على كانون G7X؛ واجهة SX740 مختلفة، فالفكرة هي المهمة).'};
@@ -122,6 +128,7 @@ const LOOKBY={en:'From user09923 on TikTok (shown on a Canon G7X; your SX740’s
 function vRecipes(){
  return `<span class="lbl" style="margin-top:18px">${esc(T('recipes'))}</span><div class="help" style="margin:2px 0 8px">${esc(T('rcHelp'))}</div>
  ${S.recipes.map(rcCard).join('')}<button class="btn" data-act="rcNew">＋ ${esc(T('rcAdd'))}</button>
+ <span class="lbl" style="margin-top:18px">${esc(T('keepT'))}</span><div class="card tile t-butter"><pre class="body" dir="auto" style="margin:0">${esc(L(KEEP))}</pre><p class="help" style="margin:10px 0 0">${esc(S.lang==='ar'?'من activeaiah على تيك توك':'From activeaiah on TikTok')}</p></div>
  <span class="lbl" style="margin-top:18px">${esc(T('lookT'))}</span><div class="card tile t-lilac"><pre class="body" dir="auto" style="margin:0">${esc(L(LOOK))}</pre><p class="help" style="margin:10px 0 0">${esc(L(LOOKBY))}</p></div>`}
 
 const _vBCam2=vBCam;
