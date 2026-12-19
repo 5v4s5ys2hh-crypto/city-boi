@@ -47,12 +47,13 @@ vBCam=function(){if(!(ctOn>=0&&ctOn<=CT.length))ctOn=0;
   <div class="card"><div class="camh">${camArt(shotOn)}<div class="st sp">${esc(L(CAM[shotOn].t))}</div></div><pre class="body" dir="auto">${esc(L(CAM[shotOn].s))}</pre></div>`;
  const others=S.recipes.filter(r=>RC_LIGHT[r.id]!==ctOn);
  const all=`<details class="card"><summary class="st">${esc(T('camAllRc'))} · ${S.recipes.length}</summary><div class="help" style="margin:8px 0">${esc(T('rcHelp'))}</div>${others.map(rcCard).join('')}<button class="btn" data-act="rcNew">＋ ${esc(T('rcAdd'))}</button></details>`;
+ const keep=`<details class="card tile t-butter" style="margin-top:18px"><summary class="st">💾 ${esc(T('keepT'))}</summary><pre class="body" dir="auto" style="margin-top:10px">${esc(L(KEEP))}</pre></details>`;
  const basics=`<details class="card"><summary class="st">${esc(T('camBasics'))}</summary><p class="help">${esc(T('ctModes'))}</p><p class="help">${esc(T('camNote'))}</p>
-  <span class="lbl" style="margin-top:12px">${esc(T('keepT'))}</span><pre class="body" dir="auto">${esc(L(KEEP))}</pre>
+
   <span class="lbl" style="margin-top:12px">${esc(T('lookT'))}</span><pre class="body" dir="auto">${esc(L(LOOK))}</pre><p class="help">${esc(L(LOOKBY))}</p><p class="help">${esc(T('ctFrom'))}</p></details>`;
  return `<div class="row" style="margin-top:14px;gap:8px"><span class="lbl sp" style="margin:0">${esc(T('camLight'))}</span><button class="btn alt xs${ctOn===now?' on':''}" data-act="ctNow">${esc(T('camNow'))}</button></div>
  <div class="help" style="margin:4px 0 0">${esc(T('sunrise'))} ${hm(s.rise)} · ${esc(T('sunset'))} ${hm(s.set)}</div>
- <div class="chips">${chips}</div>${panel}${steps}${rcs}${shot}${all}${basics}`};
+ <div class="chips">${chips}</div>${panel}${steps}${rcs}${shot}${keep}${all}${basics}`};
 
 Object.assign(A,{
  ctNow(){ctOn=lightNow();try{localStorage.setItem(KEY+'.ct',ctOn)}catch(e){}SAFE.toast(T('camNowIs')+': '+L(CT[ctOn].t),'info');render(1)},
