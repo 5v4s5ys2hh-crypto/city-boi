@@ -5,7 +5,7 @@
 Object.assign(WORDS.en,{
  aiTitle:'AI helper',aiOnTxt:'On',aiOffTxt:'Off',aiUrl:'Worker address',aiUrlPh:'https://…workers.dev',aiSaveUrl:'Save',aiTest:'Test it',aiTestOk:'Working ✓',
  aiHelp:'Uses your Cloudflare Worker: Gemini first, Workers AI as backup. Free tiers only. Text you send and photos you check go to Google through your Worker; nothing else leaves your phone.',
- aiFound:'Found your Big Plans Worker on this phone.',aiLeft:'AI left today',aiThinking:'Thinking…',
+ aiFound:'This is Big Plans’ Worker. Paste City Boi’s own Worker address instead.',aiLeft:'AI left today',aiThinking:'Thinking…',
  aiAsk:'✦ Ask AI',copyPromptShort:'Copy prompt',
  aiOff:'AI is off. Turn it on in Settings.',aiNoUrl:'Add your Worker address in Settings → AI helper.',aiOffline:'You’re offline. Here’s the ready-made version.',aiLimit:'Today’s AI limit is used up. Here’s the ready-made version.',aiDown:'The AI didn’t answer. Here’s the ready-made version.',aiOld:'This needs the Worker update from Part 5 (photos and search). Here’s the ready-made version.',
  readyMade:'Ready-made',sources:'Sources',checkSources:'Check the sources before you trust a name.',via:'via',
@@ -18,7 +18,7 @@ Object.assign(WORDS.en,{
 Object.assign(WORDS.ar,{
  aiTitle:'مساعد الذكاء الاصطناعي',aiOnTxt:'شغال',aiOffTxt:'مطفي',aiUrl:'عنوان الـ Worker',aiUrlPh:'https://…workers.dev',aiSaveUrl:'احفظ',aiTest:'جربه',aiTestOk:'شغال ✓',
  aiHelp:'يستخدم الـ Worker حقك في كلاودفلير: Gemini أول، وWorkers AI احتياط. مجاني فقط. النص اللي ترسله والصور اللي تفحصها تروح لقوقل عبر الـ Worker؛ ولا شي ثاني يطلع من جوالك.',
- aiFound:'لقيت Worker حق Big Plans على هالجوال.',aiLeft:'المتبقي اليوم',aiThinking:'يفكر…',
+ aiFound:'هذا Worker حق Big Plans. الصق عنوان Worker سيتي بوي بداله.',aiLeft:'المتبقي اليوم',aiThinking:'يفكر…',
  aiAsk:'✦ اسأل الذكاء',copyPromptShort:'انسخ البرومبت',
  aiOff:'الذكاء مطفي. شغّله من الإعدادات.',aiNoUrl:'أضف عنوان الـ Worker في الإعدادات ← مساعد الذكاء.',aiOffline:'أنت بدون نت. هذي النسخة الجاهزة.',aiLimit:'خلص حد اليوم. هذي النسخة الجاهزة.',aiDown:'الذكاء ما رد. هذي النسخة الجاهزة.',aiOld:'هذا يحتاج تحديث الـ Worker من الجزء ٥ (الصور والبحث). هذي النسخة الجاهزة.',
  readyMade:'جاهز',sources:'المصادر',checkSources:'شيك المصادر قبل ما تثق بأي اسم.',via:'عبر',
@@ -31,8 +31,8 @@ Object.assign(WORDS.ar,{
 
 const AI={
  ls(k,v){try{if(v===undefined)return localStorage.getItem(KEY+'.'+k)||'';localStorage.setItem(KEY+'.'+k,v)}catch(e){return''}},
- bp(){try{return localStorage.getItem('planner27_v1.pushurl')||''}catch(e){return''}},
- url(){return(AI.ls('aiurl')||AI.bp()).replace(/\/+$/,'')},
+ url(){return(AI.ls('aiurl')||'').replace(/\/+$/,'')},
+ old(){return/bigplans/i.test(AI.url())},
  on(){return AI.ls('aion')!=='0'},
  tok(){let t=AI.ls('aitok');if(!t){const a=new Uint8Array(18);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');AI.ls('aitok',t)}return t},
  left(){try{const o=JSON.parse(AI.ls('aileft')||'{}');return o.d===ryToday()?o.n:null}catch(e){return null}},
@@ -118,9 +118,9 @@ const _vGlass=vGlass;vGlass=function(){return _vGlass().replace(/<button class="
 const _agSheet=agSheet;agSheet=function(a){return _agSheet(a).replace(`<button class="btn okb wide" data-act="agCheck"`,`<button class="btn gold wide" data-act="aiBrands" data-v="${a.id}" style="margin-top:16px">${esc(T('findBrands'))}</button><button class="btn okb wide" data-act="agCheck"`)};
 VIEWS.looks=vLooks;VIEWS.agencies=vAg;
 
-const _settings=settings;settings=function(){const h=_settings(),u=AI.url(),left=AI.left(),bp=!AI.ls('aiurl')&&AI.bp();
+const _settings=settings;settings=function(){const h=_settings(),u=AI.url(),left=AI.left(),bp=AI.old();
  const box=`<span class="lbl">${esc(T('aiTitle'))}</span><div class="srow" style="border:0;padding-top:0"><span class="sp help" style="margin:0">${esc(T('aiHelp'))}</span><button class="sw" role="switch" aria-checked="${AI.on()}" data-act="aiToggle" aria-label="${esc(T('aiTitle'))}"></button></div>
- ${bp?`<div class="help">✓ ${esc(T('aiFound'))}</div>`:''}<input type="text" id="aiurl" placeholder="${esc(T('aiUrlPh'))}" value="${esc(u)}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+ ${bp?`<div class="help">⚠️ ${esc(T('aiFound'))}</div>`:''}<input type="text" id="aiurl" placeholder="${esc(T('aiUrlPh'))}" value="${esc(u)}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
  <div class="row wrap"><button class="btn sm" data-act="aiSaveUrl">${esc(T('aiSaveUrl'))}</button><button class="btn alt sm" data-act="aiTest">${esc(T('aiTest'))}</button><span class="help" id="aimsg" style="margin:0">${left!=null?esc(T('aiLeft'))+': '+left:''}</span></div>`;
  const k='<span class="lbl">'+esc(T('about'))+'</span>';return h.includes(k)?h.replace(k,box+k):h};
 

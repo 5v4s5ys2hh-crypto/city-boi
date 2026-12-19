@@ -6,11 +6,14 @@
    - Keeps one Drive version per day for 30 days and one per week (Sundays) for a year.
    - Restore shows what is inside first, can merge instead of replace, and can be undone.
    - Export / import a backup file (a copy outside Google), with a monthly reminder. */
-const BIGPLANS_KEY='planner27_v1';
+/* City Boi is separate from Big Plans. One time only (v5.6): if backup was already running on the
+   Google ID it used to borrow, keep a copy of that ID in City Boi's own setting so backups don't stop.
+   After that nothing is read from Big Plans. Replace it any time with City Boi's own Client ID. */
+try{if(!localStorage.getItem(KEY+'.gdcid')&&!localStorage.getItem(KEY+'.cidsep')){const o=localStorage.getItem('planner27_v1.gdcid');if(o&&localStorage.getItem(KEY+'.gdon')==='1')localStorage.setItem(KEY+'.gdcid',o)}localStorage.setItem(KEY+'.cidsep','1')}catch(e){}
 const GD={
  own:()=>{try{return localStorage.getItem(KEY+'.gdcid')||''}catch(e){return''}},
- sharedCid:()=>{if(GD.own())return'';try{return localStorage.getItem(BIGPLANS_KEY+'.gdcid')||''}catch(e){return''}},
- cid:()=>GD.own()||GD.sharedCid(),
+ sharedCid:()=>'',
+ cid:()=>GD.own(),
  on:()=>{try{return localStorage.getItem(KEY+'.gdon')==='1'}catch(e){return false}},
  tok:null,exp:0,timer:null,first:0,pending:false,last:'',lastBody:'',fid:'',need:false,conflict:null,
  seen:0,

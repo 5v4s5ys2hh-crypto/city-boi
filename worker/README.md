@@ -1,17 +1,24 @@
-# Worker (shared with Big Plans)
+# City Boi's own Worker
 
-City Boi uses the same Cloudflare Worker as Big Plans for AI. `push.js` here is
-the Big Plans Worker with two optional additions to `/ai`, which Big Plans
-doesn't use and isn't affected by:
+`cityboi.js` is City Boi's own Cloudflare Worker. It is separate from Big Plans:
+nothing is shared, and Big Plans' Worker is never changed.
 
-- `image`: one small photo (base64 JPEG, about 480 px), sent to Gemini only
-- `search`: Google Search grounding, with the sources returned as `sources`
+It does two things:
+- `POST /ai/<device code>`: the AI helper. Gemini first (secret `GEMINI_KEY`); Cloudflare
+  Workers AI as a backup for plain text (binding `AI`). It can take one small photo and
+  use Google Search with sources. Daily cap per device: `AI_DAILY` (default 80).
+- `GET /ig/<code>`: My stats from Instagram. It needs the secrets `IG_TOKEN` and `IG_CODE`
+  (your device code from City Boi). The token is renewed by the cron trigger and kept in KV.
 
-Gemini goes first (secret `GEMINI_KEY`), with Workers AI (binding `AI`) as the
-backup for text only. The daily cap per device code is `AI_DAILY` (default 80).
-No keys are stored in this repo.
+## Set up (Cloudflare dashboard, free plan)
+1. Workers & Pages → Create → Worker → name it `cityboi` → Deploy.
+2. Edit code → delete everything → paste `cityboi.js` → Deploy.
+3. Storage & Databases → KV → Create a namespace called `cityboi`.
+4. Your Worker → Settings → Bindings → Add → KV namespace → variable name `SUBS` → pick `cityboi`.
+5. (Optional backup AI) Bindings → Add → Workers AI → variable name `AI`.
+6. Settings → Variables and Secrets → Add → type Secret → `GEMINI_KEY` (from Google AI Studio).
+7. (For My stats, later) add the secrets `IG_TOKEN` and `IG_CODE`, and
+   Settings → Triggers → Cron → `0 3 * * *`.
+8. In City Boi: ⚙️ → AI helper → paste `https://cityboi.<your-subdomain>.workers.dev` → Save → Test it.
 
-It also adds `/ig/<code>` for City Boi's "My stats": your own Instagram numbers,
-read with your token (secret `IG_TOKEN`) and only for the device codes in
-`IG_CODE`. Stats are cached for 3 hours. The hourly cron renews the token every
-6 days (kept in KV under `ig:tok`), so it doesn't expire after 60 days.
+Never put keys in this repo. They only go in Cloudflare's Variables and Secrets.
