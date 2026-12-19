@@ -260,6 +260,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .ouk{display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 10px;background:rgba(255,255,255,.55)}.ouk a{color:var(--tink);text-decoration:none;padding:5px 0}.ouk button{border:0;background:none;color:var(--tink);opacity:.5;font-size:12px;min-width:26px;min-height:28px}
 [dir=rtl] .ouk{padding:0 10px 0 4px}
 .prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.prices label span{display:block;font:600 12px var(--sans);color:var(--muted);margin-bottom:4px}.prices .in{min-height:40px;padding:6px 10px}
+/* camera by light */
+.ct .ctg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.ctr{background:rgba(255,255,255,.5);border-radius:14px;padding:9px 12px;color:var(--tink)}
+.ctr span{display:block;font-size:13px;font-weight:600;opacity:.7}.ctr b{display:block;font-size:17px;margin-top:2px}
+.ctp{margin:10px 0 0;font-size:16px;line-height:1.5}.ctm{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.35)}
 /* drawings */
 .art{display:block;color:var(--tink)}
 .facehero{display:flex;align-items:center;gap:14px}.face.big{flex:none;width:84px;height:106px}
@@ -321,6 +326,7 @@ main:not([data-anim="0"]) .fc.on{animation:pop .5s cubic-bezier(.3,1.6,.5,1) .15
 <script src="js/ai.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/shop.js"></script>
+<script src="js/camtips.js"></script>
 <script>
 render();
 addEventListener('glass:ready',renderNav);
