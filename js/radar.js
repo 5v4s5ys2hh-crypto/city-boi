@@ -57,6 +57,15 @@ const swBtn=(t,key)=>{const on=!!swOf(t);return`<button class="btn alt xs star${
 const miniPost=(m,key,isNew)=>`<div class="tpost box"><a href="${esc(m.permalink||'#')}" target="_blank" rel="noopener" aria-label="${esc(T('open'))}">${pic(m)}</a><div class="sp"><div class="cap full" dir="auto">${isNew?`<span class="newp">${esc(T('newPost'))}</span>`:''}${esc(m.caption||'–')}</div><div class="help" style="margin:2px 0 0">${String(m.timestamp||'').slice(0,10)}${m.like_count!=null?' · '+nf(m.like_count)+' '+esc(T('likes')):''}${m.comments_count!=null?' · '+nf(m.comments_count)+' '+esc(T('comments')):''}</div>
  ${m.caption&&key?`<div class="pa">${swBtn(m.caption,key+':'+m.id)}<button class="btn alt xs" data-act="capLineCopy" data-v="${esc(m.caption)}">${esc(T('copy'))}</button><a class="btn alt xs" href="${esc(m.permalink||'#')}" target="_blank" rel="noopener">${esc(T('open'))} ↗</a></div>`:''}</div></div>`;
 /* "New" = posted since the last time you opened the Watchlist (this phone) */
+/* Caption patterns without AI: counts what your saved captions have in common */
+function patLocal(){const L0=S.swipes.map(x=>String(x.text||'')),n=L0.length||1,ar=S.lang==='ar';
+ const first=L0.map(t=>t.split('\n')[0]),words=first.map(t=>t.replace(/#\S+|@\S+/g,'').trim().split(/\s+/).filter(Boolean).length),avg=Math.round(words.reduce((a,b)=>a+b,0)/n);
+ const pc=f=>Math.round(100*L0.filter(f).length/n),emo=pc(t=>/\p{Extended_Pictographic}/u.test(t)),q=pc(t=>/\?/.test(t)),br=pc(t=>/\n\s*\S/.test(t.trim())),tag=pc(t=>/#\w/.test(t)),ad=pc(t=>/^\s*ad\b|#ad\b|gifted|partner/i.test(t)),tagu=pc(t=>/@\w/.test(t));
+ const fw={};first.forEach(t=>{const w=t.trim().split(/\s+/)[0];if(w)fw[w.toLowerCase()]=(fw[w.toLowerCase()]||0)+1});const top=Object.entries(fw).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+ const b=ar?[`طول السطر الأول: تقريباً ${avg} كلمات.`,`${emo}% فيها إيموجي، ${q}% فيها سؤال، ${br}% فيها أكثر من سطر.`,`${tag}% فيها هاشتاق، ${tagu}% تمنشن حساب.`,ad?`${ad}% إعلانات أو تعاون (Ad).`:'',top.length?`تبدأ كثير بـ: ${top.join('، ')}.`:'']
+  :[`First line is about ${avg} words long.`,`${emo}% use an emoji, ${q}% ask a question, ${br}% use more than one line.`,`${tag}% have hashtags, ${tagu}% tag an account.`,ad?`${ad}% are ads or paid partnerships.`:'',top.length?`Many start with: ${top.join(', ')}.`:''];
+ const ex=typeof remix==='function'?remix(3,[]):[];
+ return `<div class="aitext" dir="auto"><ul>${b.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<b>${esc(ar?'جرّب بصوت سيتي بوي:':'Try in City Boi’s voice:')}</b><ul>${ex.map(x=>`<li dir="ltr">${esc(x.t)}</li>`).join('')}</ul>`:''}</div>`}
 const wErr=(r,nf)=>{const e=r.err,blk=/access blocked|blocked/i.test(e),has=r.data&&((r.data.media||[]).length||(r.data.top||[]).length||(r.data.recent||[]).length);
  return (nf&&/not.*exist|cannot be found|no user/i.test(e))?T('wNotFound'):(has?T('wOld')+' ':'')+(blk?T('wBlocked'):T('stErr')+' '+e)};
 const WSEEN0=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'.wseen')||'{}')}catch(e){return{}}})();
@@ -217,7 +226,7 @@ Object.assign(A,{
  async swPat(){if(S.swipes.length<3){SAFE.toast(T('swNeed'),'info');return}const run=aiOpen(T('swPat').replace('✦ ',''));
   const user=who()+`\n\nThese are captions from other creators that I saved because I liked them:\n${S.swipes.slice(0,30).map(x=>`- ${x.from}${x.likes!=null?' ('+x.likes+' likes)':''}: "${x.text.slice(0,300)}"`).join('\n')}\n\nWhat do the best ones have in common? Look at length, first words, emojis, questions, line breaks, tone, calls to action. Give 5 short bullets, then "Try in City Boi’s voice:" with 3 example captions of my own (6 words or fewer, never copying theirs).`;
   try{const j=await AI.call('You study Instagram captions. Be specific and short.',user,{max:900,en:true});aiFill(run,`<div class="aitext" dir="auto">${fmt(j.text)}</div><button class="btn wide" data-act="aiCopy">${esc(T('copy'))}</button>${foot(j)}`);AI.last=j.text}
-  catch(e){aiFill(run,fbNote(e))}},
+  catch(e){aiFill(run,fbNote(e)+patLocal())}},
  wsub(v){wsub=v;try{localStorage.setItem(KEY+'.wsub',v)}catch(e){}if(v==='tags')WL.left();render(1)},
  wRef(v){WL.load('user',v,true)},
  tRef(v){WL.load('tag',v,true)},

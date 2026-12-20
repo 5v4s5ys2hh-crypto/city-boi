@@ -96,7 +96,7 @@ async function cwRun(more){if(CW.busy)return;CW.busy=true;CW.note='';CW.via=null
   if(pick.length<6){const r2=await ask(list.map(x=>x.t));j=r2.j;pick=cwPick(pick.concat(r2.list),shown)}  // one more try if too many were near-copies
   if(!pick.length)throw new Error('down');
   CW.res=more&&CW.res?CW.res.concat(pick):pick;CW.via=j}
- catch(e){CW.note=AI.why(e);const fb=cwFallback();CW.res=more&&CW.res?CW.res.concat(fb.filter(x=>!CW.res.some(y=>y.t===x.t))):fb}
+ catch(e){CW.note=AI.why(e)+(AI.reason(e)?' '+AI.reason(e):'')+' '+T('rxNote');const fb=cwFallback();CW.res=more&&CW.res?CW.res.concat(fb.filter(x=>!CW.res.some(y=>y.t===x.t))):fb}
  finally{CW.busy=false;cwKeep();render(1)}}
 
 const starBtn=t=>{const on=!!starOf(t);return`<button class="btn alt xs star${on?' on':''}" data-act="cwStar" data-v="${esc(t)}" aria-label="${esc(T(on?'cwUnstar':'cwStar'))}" aria-pressed="${on}">${on?'★':'☆'}</button>`};
@@ -151,3 +151,65 @@ Object.assign(A,{
  async cwUnstar(v){if(await SAFE.ask(T('cwSure'),T('cwSureD'),T('cwRemove'))){forget(S.stars,v);save();render(1)}},
  cwSend(v,e){const b=e&&e.target&&e.target.closest?e.target.closest('[data-act]'):null,k=b&&b.dataset.k||'';add('captions',{video:CW.about||'',text:v,keywords:k,tags:TAGS[mood]||'',status:'draft'});SAFE.toast(T('savedCap'),'success')}
 });
+
+/* ---------- v6.5: captions that always renew, and learn your taste ----------
+   REMIX makes fresh City Boi lines on the phone, with no AI, from templates and word banks.
+   It scores every candidate against what you starred (words, length, angle) and what you 👎'd,
+   so the more you star, the more it leans your way. The AI prompt also gets more stars and dislikes,
+   and your real captions as voice examples (never to repeat). */
+const CBX={
+ city:['Riyadh','Jeddah','Dubai','Paris','Milan','London','Doha'],area:['+966','Olaya','Diriyah','KAFD','Via Riyadh','Boulevard','Tahlia'],
+ place:['the rooftop','the café','the lobby','the gallery','the valet','the front row','the after-party','the terrace'],
+ thing:['questions','compliments','receipts','the camera','the dessert','the guest list','the rumours','the paparazzi'],
+ colour:['espresso','olive','rust','burgundy','mustard','navy','powder blue'],when:['Tuesday','Thursday night','a weekday','Friday','2am','golden hour'],
+ one:['Unbothered.','Noted.','Rumoured.','Off-duty.','Elsewhere.','Seen.','Spotted.','Allegedly.','Obviously.','Booked.','Wink.','Plot twist.','Main character.','Low-key.','Next.'],
+ pun:['Loewe-key iconic','Miu Miu-sing','Prada myself','Pradamonium','Loewe and behold','Miu-sic to my ears','Shades of Prada','Loewe expectations']};
+const CBT=[
+ ['mystery','Ask {city} about me.'],['mystery','Left before the {thing}.'],['mystery','You didn’t see me.'],['mystery','{Place}, then gone.'],['mystery','Who let him in?'],['mystery','Rumour has it: {city}.'],['mystery','Say less, {area}.'],
+ ['flex','{Pun} on a {when}.'],['flex','Shades on. {city} off.'],['flex','Main character, {area}.'],['flex','Fit checked. {city} confirmed.'],['flex','Dressed for {city}, stayed in {area}.'],['flex','{Colour} season, my rules.'],
+ ['humour','My outfit has a waitlist.'],['humour','Here for {the thing}.'],['humour','Overdressed for {place}. Again.'],['humour','Came for {the thing}, stayed.'],['humour','{city} wasn’t ready. Neither was I.'],
+ ['city','{city}, keep up.'],['city','{area} and unbothered.'],['city','{area} nights, {colour} fits.'],['city','Somewhere between {city} and {area}.'],['city','{city} looks good on me.'],
+ ['brand','{Pun}.'],['brand','{Pun}, obviously.'],['brand','Miu Miu, me me.'],
+ ['one','{one}'],['one','{one}'],
+ ['q','Who’s asking?'],['q','{city} or {city2}?'],['q','Too much {colour}?'],['q','Seen him at {place}?'],['q','Coffee or {place}?'],
+ ['two','{city} called.\nI answered.'],['two','Shades stay on.\n{area} stays watching.'],['two','No caption.\nJust {colour}.'],['two','Left early.\n{city} talked.'],['two','{Pun}.\n{one}']];
+const rxPick=(a,r)=>a[Math.floor(r()*a.length)];
+function rxRand(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%1e6)/1e6}}
+function rxFill(t,r){const c=rxPick(CBX.city,r);let c2=rxPick(CBX.city,r);if(c2===c)c2=CBX.city[(CBX.city.indexOf(c)+1)%CBX.city.length];
+ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+ return t.replace('{city2}',c2).replace(/\{city\}/g,c).replace('{area}',rxPick(CBX.area,r)).replace('{Place}',cap(rxPick(CBX.place,r))).replace('{place}',rxPick(CBX.place,r))
+  .replace('{the thing}',rxPick(CBX.thing,r)).replace('{thing}',rxPick(CBX.thing,r)).replace('{Colour}',cap(rxPick(CBX.colour,r))).replace('{colour}',rxPick(CBX.colour,r))
+  .replace('{when}',rxPick(CBX.when,r)).replace('{Pun}',rxPick(CBX.pun,r)).replace('{one}',rxPick(CBX.one,r))}
+/* taste: words and angles you starred count up, words you disliked count down */
+function rxTaste(){const w={},a={},len=[];
+ S.stars.forEach(s=>{norm(s.text).split(' ').forEach(x=>{if(x.length>2)w[x]=(w[x]||0)+2});len.push(norm(s.text).split(' ').length);if(s.a)a[s.a]=(a[s.a]||0)+1});
+ S.capNo.filter(x=>x.kind==='no').forEach(s=>norm(s.text).split(' ').forEach(x=>{if(x.length>2)w[x]=(w[x]||0)-2}));
+ return{w,a,len:len.length?len.reduce((x,y)=>x+y,0)/len.length:4}}
+function remix(n,shown){const r=rxRand(Date.now()^Math.floor(Math.random()*1e9)),tz=rxTaste(),out=[],seen=[...(shown||[])];
+ const cand=[];for(let i=0;i<160;i++){const [a,t]=rxPick(CBT,r),c=rxFill(t,r);
+  const ws=norm(c).split(' ');let sc=r()*2+(tz.a[a]||0)*1.5-Math.abs(ws.length-tz.len)*.4;ws.forEach(x=>sc+=(tz.w[x]||0)*.6);cand.push({t:c,a,k:'',sc})}
+ cand.sort((x,y)=>y.sc-x.sc);const per={};
+ for(const x of cand){if(out.length>=n)break;if((per[x.a]||0)>=2)continue;if(cwBlocked(x.t)||starOf(x.t)||S.stars.some(s=>near(x.t,s.text))||seen.some(y=>near(x.t,y))||out.some(y=>near(x.t,y.t)))continue;out.push(x);per[x.a]=(per[x.a]||0)+1}
+ return out.map(({t,a,k})=>({t,a,k}))}
+cwFallback=function(){const fixed=((CAPS[mood]&&CAPS[mood].en)||[]).filter(t=>!cwBlocked(t)&&!starOf(t)).map(t=>({t,k:'',a:''}));
+ const shown=(CW.res||[]).map(x=>x.t);const o=remix(6,shown);capSeed+=3;return o.concat(fixed.filter(x=>!shown.includes(x.t)).slice(capSeed%Math.max(1,fixed.length)).slice(0,2))};
+
+Object.assign(WORDS.en,{rxNote:'Fresh lines made on your phone from your taste (no AI). Star the ones you like, and 👎 the rest: it learns either way.',rxFresh:'Fresh from your taste'});
+Object.assign(WORDS.ar,{rxNote:'كابشنات جديدة انسوّت في جوالك من ذوقك (بدون ذكاء). نجّم اللي يعجبك و👎 الباقي: يتعلم بالحالتين.',rxFresh:'جديدة من ذوقك'});
+
+/* the AI prompt: more stars, more dislikes, and your real captions as voice examples */
+{const _p=cwPrompt;cwPrompt=function(avoid){const base=_p(avoid),i=base.lastIndexOf('\nReturn JSON only:');
+ const more=S.stars.slice(15,40).map(s=>'"'+s.text+'"'),no=S.capNo.filter(x=>x.kind==='no').slice(20,40).map(x=>'"'+x.text+'"');
+ const add=`\nMy real captions show my voice (match the vibe, NEVER reuse them or their phrases): ${MY_REAL.map(s=>'"'+s+'"').join(', ')}`+(more.length?`\nMore captions I starred: ${more.join(', ')}`:'')+(no.length?`\nMore I disliked: ${no.join(', ')}`:'')+
+  (S.stars.length>=5?`\nI have starred ${S.stars.length} captions: study what they share (length, angle, words) and write more like that.`:'');
+ return i<0?base+add:base.slice(0,i)+add+base.slice(i)}}
+
+/* remember the angle when you star, so the remixer learns which angles you like */
+{const _s=A.cwStar;A.cwStar=function(v,e){_s.call(A,v,e);const s=starOf(v);if(s&&!s.a){const x=(CW.res||[]).concat(CBR.list).find(y=>y.t===v);if(x&&x.a){s.a=x.a;touch(s);save()}}}}
+
+/* when the AI fails, say why and show fresh remixed lines */
+const CBR={list:[]};
+/* ready-made card: 4 fixed lines + 4 fresh remixed ones, new on every ↻ */
+{const _v=vBCaps;vBCaps=function(){if(!CBR.list.length||CBR.mood!==mood||CBR.seed!==capSeed){CBR.list=remix(4,[]);CBR.mood=mood;CBR.seed=capSeed}
+ let h=_v();const at=h.indexOf('<button class="link" data-act="capShuffle">');
+ if(at>=0)h=h.slice(0,at)+`<span class="lbl" style="margin-top:12px">✦ ${esc(T('rxFresh'))}</span>${CBR.list.filter(x=>!cwBlocked(x.t)&&!S.capNo.some(n=>n.text===x.t)).map(x=>capRow(x.t,'',x.a)).join('')}`+h.slice(at);return h}}
