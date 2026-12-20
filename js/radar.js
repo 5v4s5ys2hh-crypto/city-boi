@@ -7,7 +7,7 @@ Object.assign(WORDS.en,{
  wAddPh:'@username (business or creator account)',wTagPh:'#hashtag',add:'Add',wNone:'Add creators you want to learn from. Only business and creator accounts can be looked up.',
  wTagNone:'Add hashtags to see their top and newest posts.',wTagsLeft:'new hashtags left this week',wTagNote:'Instagram allows 30 different hashtags per 7 days.',
  wPerWeek:'posts / week',wEng:'engagement',wAvgLikes:'avg likes',wRemove:'Remove',wSure:'Remove from watchlist?',wSureD:'You can add it again any time.',
- wTop:'Top posts',wRecent:'Newest posts',wNotFound:'Not found. Only business and creator accounts can be looked up.',wHidden:'likes hidden',
+ wTop:'Top posts',wOld:'Couldn’t get new posts, so these are the saved ones.',wBlocked:'Meta has blocked your app from asking Instagram for now. This is on Meta’s side, not the app. Check your app at developers.facebook.com for a red warning or “Required actions”.',wRecent:'Newest posts',wNotFound:'Not found. Only business and creator accounts can be looked up.',wHidden:'likes hidden',
  wMakeReport:'✦ Make new report',wNoReport:'Your first report is made automatically once you add a few creators or hashtags. Or tap the button.',wOlder:'Earlier reports',
  wNeedList:'Add at least one creator or hashtag first.',
  dIdeas:'Daily post ideas',dNew:'↻ New ideas',dStarred:'★ Saved ideas',dNoStars:'Tap ☆ on an idea to save it here.',dHook:'Hook',dCap:'Caption',dWhy:'Why',
@@ -18,7 +18,7 @@ Object.assign(WORDS.ar,{
  wAddPh:'@اسم المستخدم (حساب تجاري أو صانع محتوى)',wTagPh:'#هاشتاق',add:'أضف',wNone:'أضف صناع محتوى تبي تتعلم منهم. بس الحسابات التجارية وحسابات صناع المحتوى ينبحث عنها.',
  wTagNone:'أضف هاشتاقات عشان تشوف أفضل وأحدث بوستاتها.',wTagsLeft:'هاشتاق جديد باقي هالأسبوع',wTagNote:'انستقرام يسمح بـ ٣٠ هاشتاق مختلف كل ٧ أيام.',
  wPerWeek:'بوست / أسبوع',wEng:'تفاعل',wAvgLikes:'متوسط اللايك',wRemove:'احذف',wSure:'تحذفه من القائمة؟',wSureD:'تقدر تضيفه مرة ثانية أي وقت.',
- wTop:'أفضل البوستات',wRecent:'أحدث البوستات',wNotFound:'ما لقيناه. بس الحسابات التجارية وحسابات صناع المحتوى ينبحث عنها.',wHidden:'اللايكات مخفية',
+ wTop:'أفضل البوستات',wOld:'ما قدرنا نجيب بوستات جديدة، فهذي المحفوظة.',wBlocked:'ميتا وقّفت تطبيقك عن سؤال انستقرام حالياً. المشكلة من ميتا مو من التطبيق. افتح تطبيقك في developers.facebook.com وشوف إذا فيه تحذير أحمر أو “Required actions”.',wRecent:'أحدث البوستات',wNotFound:'ما لقيناه. بس الحسابات التجارية وحسابات صناع المحتوى ينبحث عنها.',wHidden:'اللايكات مخفية',
  wMakeReport:'✦ سوّ تقرير جديد',wNoReport:'أول تقرير يتسوى تلقائياً لما تضيف كم صانع محتوى أو هاشتاق. أو اضغط الزر.',wOlder:'تقارير قبل',
  wNeedList:'أضف صانع محتوى أو هاشتاق أول.',
  dIdeas:'أفكار بوستات اليوم',dNew:'↻ أفكار جديدة',dStarred:'★ أفكار محفوظة',dNoStars:'اضغط ☆ على أي فكرة عشان تنحفظ هنا.',dHook:'الهوك',dCap:'الكابشن',dWhy:'ليش',
@@ -57,6 +57,8 @@ const swBtn=(t,key)=>{const on=!!swOf(t);return`<button class="btn alt xs star${
 const miniPost=(m,key,isNew)=>`<div class="tpost box"><a href="${esc(m.permalink||'#')}" target="_blank" rel="noopener" aria-label="${esc(T('open'))}">${pic(m)}</a><div class="sp"><div class="cap full" dir="auto">${isNew?`<span class="newp">${esc(T('newPost'))}</span>`:''}${esc(m.caption||'–')}</div><div class="help" style="margin:2px 0 0">${String(m.timestamp||'').slice(0,10)}${m.like_count!=null?' · '+nf(m.like_count)+' '+esc(T('likes')):''}${m.comments_count!=null?' · '+nf(m.comments_count)+' '+esc(T('comments')):''}</div>
  ${m.caption&&key?`<div class="pa">${swBtn(m.caption,key+':'+m.id)}<button class="btn alt xs" data-act="capLineCopy" data-v="${esc(m.caption)}">${esc(T('copy'))}</button><a class="btn alt xs" href="${esc(m.permalink||'#')}" target="_blank" rel="noopener">${esc(T('open'))} ↗</a></div>`:''}</div></div>`;
 /* "New" = posted since the last time you opened the Watchlist (this phone) */
+const wErr=(r,nf)=>{const e=r.err,blk=/access blocked|blocked/i.test(e),has=r.data&&((r.data.media||[]).length||(r.data.top||[]).length||(r.data.recent||[]).length);
+ return (nf&&/not.*exist|cannot be found|no user/i.test(e))?T('wNotFound'):(has?T('wOld')+' ':'')+(blk?T('wBlocked'):T('stErr')+' '+e)};
 const WSEEN0=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'.wseen')||'{}')}catch(e){return{}}})();
 function wSeen(u,d){const top=Math.max(0,...((d&&d.media)||[]).map(x=>Date.parse(x.timestamp)||0));if(!top)return;try{const o=JSON.parse(localStorage.getItem(KEY+'.wseen')||'{}');if((o[u]||0)<top){o[u]=top;localStorage.setItem(KEY+'.wseen',JSON.stringify(o))}}catch(e){}}
 
@@ -77,7 +79,7 @@ function vWCreators(c){const me=IG.get(),myEng=me&&me.me?igCalc(me).eng:null;set
    <button class="btn alt xs" data-act="wRef" data-v="${esc(w.u)}" ${busy?'disabled':''} aria-label="${esc(T('refresh'))}">${busy?'…':'↻'}</button><button class="btn alt xs" data-act="wDel" data-v="${w.id}" aria-label="${esc(T('wRemove'))}">✕</button></div>
    ${d.username?`<div class="kpis"><div><b>${nf(s.f)}</b><span>${esc(T('followers'))}</span></div><div><b>${s.pw!=null?Math.round(s.pw*10)/10:'–'}</b><span>${esc(T('wPerWeek'))}</span></div><div><b>${s.hidden?'–':pct(s.eng)}</b><span>${esc(s.hidden?T('wHidden'):T('wEng'))}${myEng!=null&&!s.hidden?' · '+esc(T('youEng'))+' '+pct(myEng):''}</span></div><div><b>${s.hidden?'–':nf(s.avgL)}</b><span>${esc(T('wAvgLikes'))}</span></div></div>
     ${(d.media||[]).slice(0,open?12:3).map(m=>miniPost(m,'u:'+w.u,isNew(m))).join('')}${(d.media||[]).length>3?`<button class="link" data-act="wOpen" data-v="u:${esc(w.u)}">${open?'−':'+'} ${esc(T('wRecent'))}</button>`:''}`:''}
-   ${r.err?`<div class="help" style="margin:8px 0 0">${esc(/not.*exist|cannot be found|no user/i.test(r.err)?T('wNotFound'):T('stErr')+' '+r.err)}</div>`:''}
+   ${r.err?`<div class="help" style="margin:8px 0 0">${esc(wErr(r,1))}</div>`:''}
    <div class="help" style="margin:6px 0 0">${esc(T('updated'))}: ${esc(when(r.at))}</div></div>`}).join(''):`<div class="note">${esc(T('wNone'))}</div>`}`}
 
 function vWTags(c){return `<form class="catch" data-form="tagAdd" style="margin-top:12px"><input class="in" id="tagIn" dir="ltr" placeholder="${esc(T('wTagPh'))}" autocomplete="off" autocapitalize="none" enterkeyhint="done"><button class="btn" type="submit">${esc(T('add'))}</button></form>
@@ -87,7 +89,7 @@ function vWTags(c){return `<form class="catch" data-form="tagAdd" style="margin-
    ${(d.top||[]).length?`<span class="lbl" style="margin-top:10px">${esc(T('wTop'))}</span>${d.top.slice(0,open?12:3).map(m=>miniPost(m,'t:'+t.t)).join('')}`:''}
    ${open&&(d.recent||[]).length?`<span class="lbl" style="margin-top:10px">${esc(T('wRecent'))}</span>${d.recent.map(m=>miniPost(m,'t:'+t.t)).join('')}`:''}
    ${(d.top||[]).length?`<button class="link" data-act="wOpen" data-v="t:${esc(t.t)}">${open?'−':'+'} ${esc(T('wRecent'))}</button>`:''}
-   ${r.err?`<div class="help" style="margin:8px 0 0">${esc(T('stErr')+' '+r.err)}</div>`:''}<div class="help" style="margin:6px 0 0">${esc(T('updated'))}: ${esc(when(r.at))}</div></div>`}).join(''):`<div class="note">${esc(T('wTagNone'))}</div>`}`}
+   ${r.err?`<div class="help" style="margin:8px 0 0">${esc(wErr(r,0))}</div>`:''}<div class="help" style="margin:6px 0 0">${esc(T('updated'))}: ${esc(when(r.at))}</div></div>`}).join(''):`<div class="note">${esc(T('wTagNone'))}</div>`}`}
 
 function vWReport(){const [last,...old]=S.reports;
  return `<button class="btn gold wide" data-act="wReport" style="margin-top:14px" ${REP.busy?'disabled':''}>${REP.busy?esc(T('aiThinking')):esc(T('wMakeReport'))}</button>${REP.note?`<div class="note">${esc(REP.note)}</div>`:''}
