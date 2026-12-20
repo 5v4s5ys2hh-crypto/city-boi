@@ -91,7 +91,7 @@ async function cbRunAI(more){if(CBV.busy)return;if(S.stars.length<3){SAFE.toast(
 {const _b=vCapBank;vCapBank=function(){const h=_b(),i=h.indexOf('<input type="search" id="cbq"');
  const live=CBV.ai?CBV.ai.list.filter(x=>!S.capNo.some(n=>n.text===x.t)&&!starOf(x.t)):[];
  const box=`<div class="card tile t-butter" style="margin:0 0 12px;padding:14px"><div class="help" style="margin:0 0 8px">${esc(T('cbAIhelp'))}</div>
-  <button class="btn gold wide" data-act="cbAI" ${CBV.busy?'disabled':''}>${CBV.busy?`<span class="spark">✦</span> ${esc(T('aiThinking'))}`:esc(T('cbAI'))}</button>
+  <button class="btn wide" data-act="cbAI" ${CBV.busy?'disabled':''}>${CBV.busy?`<span class="spark">✦</span> ${esc(T('aiThinking'))}`:esc(T('cbAI'))}</button>
   ${CBV.note?`<div class="note" style="margin-top:10px">${esc(CBV.note)}</div>`:''}
   ${CBV.ai&&CBV.ai.taste?`<p class="help" style="margin:10px 0 0" dir="ltr"><b>${esc(T('cbTaste'))}:</b> ${esc(CBV.ai.taste)}</p>`:''}
   ${live.length?`<div class="cwres">${live.map(x=>capRow(x.t,'',x.a)).join('')}</div><div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn alt sm" data-act="cbAIMore" ${CBV.busy?'disabled':''}>${esc(T('cwMore'))}</button><button class="link" data-act="cbAIClear">${esc(T('cbClear'))}</button></div>`:''}</div>`;
