@@ -12,7 +12,7 @@ Object.assign(WORDS.en,{
  avgPosts:'Your recent posts',avgViews:'Avg views',avgReach:'Avg reach',engRate:'Engagement rate',saveRate:'Save rate',
  topPosts:'Top posts',audience:'Your audience',countries:'Countries',cities:'Cities',ages:'Ages',genders:'Gender',
  mediaKit:'Copy media kit',kitCopied:'Media kit copied',whatWorks:'✦ What’s working',growth:'Growth',vsWeek:'in 7 days',vsMonth:'in 30 days',
- stNoToken:'Your Worker has no META_TOKEN yet.',stCode:'Your Worker doesn’t know this device code yet. Add it to IG_CODE.',stErr:'Instagram said:',stOffline:'You’re offline. Showing the last numbers you loaded.',stOldWorker:'Paste the new Worker code in Cloudflare (Part 7), then tap Refresh.',
+ stNoToken:'Your Worker has no META_TOKEN yet.',stCode:'Your Worker doesn’t know this device code yet. Add it to IG_CODE.',stErr:'Instagram said:',stBlocked:'Meta has paused your app or token, so Instagram won’t answer right now. Your saved numbers are safe. Fix: open developers.facebook.com → My Apps → your app and look for a red banner, “Required actions”, Alerts or a Data Use Checkup, and finish it. If nothing shows there, wait a few hours (too many refreshes can do this), then tap Refresh once.',stOffline:'You’re offline. Showing the last numbers you loaded.',stOldWorker:'Paste the new Worker code in Cloudflare (Part 7), then tap Refresh.',
  noDemo:'Instagram shows audience details once enough people are in each group.',likes:'likes',comments:'comments',saves:'saves',shares:'shares',
  stOver:'Overview',stPosts:'Posts',stAud:'Audience',stStories:'Stories',
  sortViews:'Views',sortSaves:'Saves',sortShares:'Shares',sortNew:'Newest',
@@ -30,7 +30,7 @@ Object.assign(WORDS.ar,{
  avgPosts:'آخر بوستاتك',avgViews:'متوسط المشاهدات',avgReach:'متوسط الوصول',engRate:'نسبة التفاعل',saveRate:'نسبة الحفظ',
  topPosts:'أفضل البوستات',audience:'جمهورك',countries:'الدول',cities:'المدن',ages:'الأعمار',genders:'الجنس',
  mediaKit:'انسخ الميديا كت',kitCopied:'انسخ الميديا كت',whatWorks:'✦ وش اللي ناجح',growth:'النمو',vsWeek:'في ٧ أيام',vsMonth:'في ٣٠ يوم',
- stNoToken:'الـ Worker ما فيه META_TOKEN للحين.',stCode:'الـ Worker ما يعرف رمز هالجهاز. أضفه في IG_CODE.',stErr:'انستقرام قال:',stOffline:'أنت بدون نت. هذي آخر أرقام نزلتها.',stOldWorker:'الصق كود الـ Worker الجديد في كلاودفلير (الجزء ٧)، بعدين اضغط تحديث.',
+ stNoToken:'الـ Worker ما فيه META_TOKEN للحين.',stCode:'الـ Worker ما يعرف رمز هالجهاز. أضفه في IG_CODE.',stErr:'انستقرام قال:',stBlocked:'ميتا أوقفت تطبيقك أو التوكن، فانستقرام ما يرد الحين. أرقامك المحفوظة سليمة. الحل: افتح developers.facebook.com ← My Apps ← تطبيقك، ودوّر على شريط أحمر أو “Required actions” أو Alerts أو Data Use Checkup وكمّله. إذا ما فيه شي، انتظر كم ساعة (كثرة التحديث تسبب هذا)، بعدين اضغط تحديث مرة وحدة.',stOffline:'أنت بدون نت. هذي آخر أرقام نزلتها.',stOldWorker:'الصق كود الـ Worker الجديد في كلاودفلير (الجزء ٧)، بعدين اضغط تحديث.',
  noDemo:'انستقرام يعرض تفاصيل الجمهور لما يكون في كل فئة عدد كافي.',likes:'لايك',comments:'تعليق',saves:'حفظ',shares:'مشاركة',
  stOver:'نظرة عامة',stPosts:'البوستات',stAud:'الجمهور',stStories:'الستوري',
  sortViews:'المشاهدات',sortSaves:'الحفظ',sortShares:'المشاركة',sortNew:'الأحدث',
@@ -49,13 +49,14 @@ const IG={
  left(p){return Math.max(0,15*6e4-(Date.now()-IG.cool(p)))},
  at(d,p){d=d||IG.get();if(!d)return 0;if(typeof d.at==='number')return d.at;const a=d.at||{};return p?a[p]||0:Math.max(0,...Object.values(a))},
  msg:'',busy:'',
+ err(e){e=String(e||'');return /blocked|restricted|disabled|deactivated|\b368\b/i.test(e)?T('stBlocked'):T('stErr')+' '+e},
  url(){const u=AI.url();return u?u+'/ig/'+AI.tok():''},
  async load(part,fresh){const u=IG.url();if(!u){IG.msg=T('aiNoUrl');return false}if(navigator.onLine===false){IG.msg=T('stOffline');return false}
   IG.busy=part||'all';IG.paint();let ok=false;
   try{const r=await fetch(u+'?'+(part?'part='+part:'')+(fresh?'&fresh=1':''),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});const j=await r.json().catch(()=>({}));
-   if(r.status===503)IG.msg=T('stNoToken');else if(r.status===403)IG.msg=T('stCode');else if(!r.ok)IG.msg=T('stErr')+' '+String(j.error||r.status);
+   if(r.status===503)IG.msg=T('stNoToken');else if(r.status===403)IG.msg=T('stCode');else if(!r.ok)IG.msg=IG.err(j.error||r.status);
    else if(typeof j.at==='number'||!j.at)IG.msg=T('stOldWorker');
-   else{IG.take(j);IG.msg=part&&j.err&&j.err[part]?T('stErr')+' '+j.err[part]:'';ok=true}}
+   else{IG.take(j);IG.msg=part&&j.err&&j.err[part]?IG.err(j.err[part]):'';ok=true}}
   catch(e){IG.msg=T('aiDown')}finally{IG.busy='';IG.paint()}return ok},
  take(j){IG.set(j);const f=j.me&&j.me.followers_count;
   if(typeof f==='number'){S.ig.hist[ryToday()]=f;const ks=Object.keys(S.ig.hist).sort();while(ks.length>400)delete S.ig.hist[ks.shift()];S.ig.mod=now()}
@@ -131,7 +132,7 @@ function riyadhPct(rows){if(!rows||!rows.length)return null;const tot=rows.reduc
 function stAud(d){const A2=(d.aud||{})[audk]||(audk==='follower'?d.demo:null)||{},rp=riyadhPct(A2.city),has=['city','country','age','gender'].some(k=>A2[k]&&A2[k].length);
  return partHead(d,'audience')+`<div class="opts">${[['follower','audFollow'],['engaged','audEng'],['reached','audReach']].map(x=>`<button class="chip sm${audk===x[0]?' on':''}" data-act="audk" data-v="${x[0]}">${esc(T(x[1]))}</button>`).join('')}</div>
  ${rp!=null?`<div class="card tile t-butter"><span class="lbl">${esc(T(audk==='follower'?'audFollow':audk==='engaged'?'audEng':'audReach'))}</span><div class="bignum">${pct(rp)}</div><div class="help" style="margin:0">${esc(T('inRiyadh'))} · ${esc(T('ofCities'))}</div></div>`:''}
- <div class="card">${has?bars(A2.city,'cities',k=>String(k).split(',')[0])+bars(A2.country,'countries',cName)+bars(A2.age,'ages')+bars(A2.gender,'genders',gName):`<div class="help" style="margin:0">${esc(A2.err?T('stErr')+' '+A2.err:T('noDemo'))}</div>`}</div>
+ <div class="card">${has?bars(A2.city,'cities',k=>String(k).split(',')[0])+bars(A2.country,'countries',cName)+bars(A2.age,'ages')+bars(A2.gender,'genders',gName):`<div class="help" style="margin:0">${esc(A2.err?IG.err(A2.err):T('noDemo'))}</div>`}</div>
  <div class="help">${esc(T('audNote'))}</div>`}
 
 function storyRow(s,live){const m=(live?s.ins:s.m)||{},nav=s.nav||{},t=live?s.timestamp:s.t;
