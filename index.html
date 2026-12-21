@@ -153,7 +153,7 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .kpis.myn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .todo{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .todo:first-of-type{border-top:0}.todo.done .sp{text-decoration:line-through;color:var(--muted)}
-.ck{flex:none;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--butter);background:transparent;color:var(--ok);font-weight:700;display:grid;place-items:center;padding:0}
+.ck{flex:none;width:36px;height:36px;font-size:17px;border-radius:9px;border:1.5px solid var(--butter);background:transparent;color:var(--ok);font-weight:700;display:grid;place-items:center;padding:0}
 .ptag{display:inline-block;font:700 11px/1 var(--sans);padding:4px 6px;border-radius:6px;color:var(--tink);letter-spacing:0;text-transform:none}
 .p1{background:var(--pink)}.p2{background:var(--butter)}.p3{background:var(--mint)}
 .x{flex:none;min-width:36px;min-height:36px;border:0;background:none;color:var(--muted);font-size:16px;border-radius:10px}
@@ -347,6 +347,8 @@ html[data-look=sunset]{--base:#0d0a0c;--ink:#f7eee9;--muted:#b49c98;--accent:#ff
 .pal .pnm{display:block;margin-top:5px}
 .pairrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.pairrow select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
 html[data-look=sunset] .tile .btn{background:var(--accent);border-color:var(--accent);color:var(--on)}html[data-look=sunset] .tile .btn.alt{background:transparent;color:var(--tink);border-color:rgba(255,220,200,.35)}
+/* easier tapping */
+.btn.xs{min-height:36px}
 /* ===== Designs: shape and feel (colours stay City Boi's) ===== */
 .dsg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 6px}
 .dsg button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}

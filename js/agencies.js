@@ -106,7 +106,7 @@ function vTrends(){const wk=weekKey(),done=S.scroll.week===wk,[nd,nt]=nextScroll
  return `<div class="note">${esc(T('trendNote'))}</div>
  <span class="lbl" style="margin-top:16px">${esc(T('quickOpen'))}</span><div class="qo">${QUICK.map(q=>`<a class="qbtn q-${q[2]}" href="${q[1]}" target="_blank" rel="noopener">${esc(T(q[0]))}<span>↗</span></a>`).join('')}</div>
  <div class="card"><span class="lbl">${esc(T('tagsToCheck'))}</span><div class="kws" dir="ltr">${HASH.map(h=>`<a class="kw" href="https://www.instagram.com/explore/tags/${h}/" target="_blank" rel="noopener">#${h}</a>`).join('')}</div></div>
- <div class="card tile t-butter"><span class="lbl">${esc(T('scrollCheck'))}</span>${items.map((it,i)=>`<div class="todo${ticks.includes(i)?' done':''}"><button class="ck" data-act="scTick" data-v="${i}">${ticks.includes(i)?'✓':''}</button><span class="sp">${esc(it)}</span></div>`).join('')}
+ <div class="card tile t-butter"><span class="lbl">${esc(T('scrollCheck'))}</span>${items.map((it,i)=>`<div class="todo${ticks.includes(i)?' done':''}"><button class="ck" data-act="scTick" data-v="${i}" role="checkbox" aria-checked="${ticks.includes(i)}" aria-label="${esc(it)}">${ticks.includes(i)?'✓':''}</button><span class="sp">${esc(it)}</span></div>`).join('')}
   <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-act="scDone">${esc(done?T('doneWeekOk'):T('doneWeek'))}</button><button class="btn alt sm" data-act="scCal">📅 ${esc(T('addCal'))}</button></div>
   <div class="help" style="margin:10px 0 0">${esc(T('nextCheck'))}: ${esc(fmtDay(nd))} · ${nt}</div></div>
  ${vPrayToday()}`}
