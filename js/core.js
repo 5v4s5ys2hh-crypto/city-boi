@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi is its own app. It happens to live on the same web address as Big Plans, so every key here starts with "cityboi_" to keep them apart. */
-const APP_VERSION='6.9';          // keep in step with V in sw.js
+const APP_VERSION='7.0';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,7 +11,7 @@ const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Strin
 /* ---------- state ----------
    Lists hold objects with an id and a "mod" time, so two copies can be merged without losing anything.
    Deleting something records its id in S.del, so a merge doesn't bring it back. */
-const DEF=()=>({v:1,lang:'en',theme:'auto',name:'Faisal',handle:'faisal.moh_',del:{},lastExport:0});
+const DEF=()=>({v:1,lang:'en',theme:'auto',design:'glass',name:'Faisal',handle:'faisal.moh_',del:{},lastExport:0});
 let S=DEF();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(DEF(),o)}catch(e){}
 let tab='home';
@@ -55,7 +55,7 @@ function vSoon(titleKey,listKey,part,tint){
 
 const VIEWS={home:vHome};
 
-function applyTheme(){const r=document.documentElement;r.dataset.t=S.theme;
+function applyTheme(){const r=document.documentElement;r.dataset.t=S.theme;r.dataset.design=S.design||'glass';
  r.classList.toggle('dark',S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches));
  r.lang=S.lang;r.dir=S.lang==='ar'?'rtl':'ltr';$('ttl').textContent=T('app');document.title=T('app')}
 function renderNav(){const G=window.PlannerGlass,n=$('nav'),p=$('navp');
@@ -64,6 +64,7 @@ function renderNav(){const G=window.PlannerGlass,n=$('nav'),p=$('navp');
 function render(keep){const y=scrollY;applyTheme();renderNav();$('app').innerHTML=VIEWS[tab]();$('app').dataset.anim=keep?'0':(window.slideDir>0?'n':window.slideDir<0?'p':'1');window.slideDir=0;scrollTo(0,keep?y:0)}
 
 /* ---------- settings ---------- */
+const DESIGNS=['glass','clean','paper','glow','street'];
 function seg(act,cur,opts){return`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?'on':''}" data-act="${act}" data-v="${o[0]}">${esc(o[1])}</button>`).join('')}</div>`}
 function settings(){try{if(GD.on()||GD.cid())GD.load().catch(()=>{})}catch(e){}
  const shared=!!GD.sharedCid();
@@ -71,6 +72,7 @@ function settings(){try{if(GD.on()||GD.cid())GD.load().catch(()=>{})}catch(e){}
  <div class="row"><h2 class="sp">${esc(T('settings'))}</h2><button class="iconbtn" data-act="closeSheet" aria-label="${esc(T('close'))}">✕</button></div>
  <span class="lbl">${esc(T('language'))}</span>${seg('lang',S.lang,[['en','English'],['ar','العربية']])}
  <span class="lbl">${esc(T('theme'))}</span>${seg('theme',S.theme,[['auto',T('auto')],['light',T('light')],['dark',T('dark')]])}
+ <span class="lbl">${esc(T('design'))}</span><div class="dsg">${DESIGNS.map(d=>`<button class="d-${d} ${(S.design||'glass')===d?'on':''}" data-act="design" data-v="${d}" aria-label="${esc(T('d_'+d))}"><i></i>${esc(T('d_'+d))}</button>`).join('')}</div>
  <span class="lbl">${esc(T('driveTitle'))}</span>
  ${GD.on()?`<div class="help" id="gdmsg">${esc(GD.last||T('driveOn'))}</div><div class="row wrap"><button class="btn sm" data-act="gdBack">${esc(T('backupNow'))}</button><button class="btn alt sm" data-act="gdRestore">${esc(T('restore'))}</button><button class="btn alt sm" data-act="gdOff">${esc(T('disconnect'))}</button></div>`
  :`<div class="help">${esc(T('driveOff'))} ${esc(shared?T('driveShared'):T('driveNoId'))}</div>${shared?'':`<input type="text" id="gdcid" placeholder="${esc(T('clientId'))}" value="${esc(GD.cid())}" autocomplete="off" autocapitalize="off" spellcheck="false">`}<button class="btn" data-act="gdConnect">${esc(T('connect'))}</button><div class="help" id="gdmsg">${esc(GD.last||'')}</div>`}
@@ -88,6 +90,7 @@ const A={
  closeSheet(el,e){if(e&&el.classList.contains('sheet')&&e.target!==el)return;$('sheet').innerHTML='';render(1)},
  lang(v){S.lang=v;save();render(1);$('sheet').innerHTML=settings()},
  theme(v){S.theme=v;save();applyTheme();$('sheet').innerHTML=settings()},
+ design(v){if(!DESIGNS.includes(v))return;S.design=v;save();applyTheme();$('sheet').innerHTML=settings()},
  nextLine(){lineI=(lineI+1)%LINES.length;render(1)},
  copyLine(){copyText(LINES[lineI])},
  gdOff(){try{localStorage.removeItem(KEY+'.gdon')}catch(e){}GD.tok=null;$('sheet').innerHTML=settings();render(1)},
