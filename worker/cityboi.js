@@ -27,6 +27,18 @@ async function gemini(env,model,system,msgs,json,max,img,search){
 async function cfai(env,system,msgs,max){const r=await env.AI.run(env.CF_MODEL||'@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:system},...msgs],max_tokens:Math.min(max,1200)});
   const t=(r&&(r.response||r.result&&r.result.response))||'';if(!String(t).trim())throw new Error('cf empty');return String(t).trim()}
 
+/* Free backup AIs, OpenAI-style APIs. Keys live only in Cloudflare secrets: GROQ_KEY, OPENROUTER_KEY.
+   GROQ_MODELS / OR_MODELS (comma lists) can override the models without touching this code. */
+const GROQ_MODELS=env=>String(env.GROQ_MODELS||'llama-3.3-70b-versatile,llama-3.1-8b-instant').split(',').map(x=>x.trim()).filter(Boolean);
+const OR_MODELS=env=>String(env.OR_MODELS||'meta-llama/llama-3.3-70b-instruct:free,deepseek/deepseek-chat-v3-0324:free,google/gemma-3-27b-it:free').split(',').map(x=>x.trim()).filter(Boolean);
+async function oai(url,key,model,system,msgs,json,max,extra){
+  const body={model,messages:[{role:'system',content:system},...msgs],temperature:.8,max_tokens:Math.min(Math.max(max,300),1500)};if(json)body.response_format={type:'json_object'};
+  let r=await fetch(url,{method:'POST',headers:Object.assign({'content-type':'application/json',authorization:'Bearer '+key},extra||{}),body:JSON.stringify(body)});
+  if(r.status===400&&json){delete body.response_format;r=await fetch(url,{method:'POST',headers:Object.assign({'content-type':'application/json',authorization:'Bearer '+key},extra||{}),body:JSON.stringify(body)})}
+  if(!r.ok)throw new Error(r.status);const j=await r.json(),t=String((((j.choices||[])[0]||{}).message||{}).content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!t)throw new Error('empty');return t}
+const PROVIDERS=['gemini','groq','openrouter','cloudflare'];
+const ready=env=>({gemini:!!env.GEMINI_KEY,groq:!!env.GROQ_KEY,openrouter:!!env.OPENROUTER_KEY,cloudflare:!!env.AI});
+
 /* ---------- Instagram through Meta's Graph API (read-only) ----------
    META_TOKEN is a system user token from your business portfolio ("never expires"), with only:
    instagram_basic, instagram_manage_insights, pages_read_engagement, pages_show_list.
@@ -143,11 +155,17 @@ export default{
       const day=new Date(Date.now()+3*36e5).toISOString().slice(0,10),qk='q:'+am[1]+':'+day,n=+(await env.SUBS.get(qk)||0);
       if(n>=(+env.AI_DAILY||80))return new Response('{"error":"daily limit"}',{status:429,headers:jh});
       await env.SUBS.put(qk,String(n+1),{expirationTtl:172800});
-      let text='',src='',why=[],sources=[];
-      if(env.GEMINI_KEY)for(const m of GEM_MODELS(env)){try{const g=await gemini(env,m,system,msgs,!!b.json,max,img,search);text=g.t;sources=g.sources;src='gemini';break}catch(e){why.push(m+': '+e.message)}}
-      if(!text&&env.AI&&!img&&!search){try{text=await cfai(env,system,msgs,max);src='cloudflare'}catch(e){why.push('cloudflare: '+e.message)}}
-      if(!text)return new Response(JSON.stringify({error:'no ai',why:env.GEMINI_KEY||env.AI?why:['Add GEMINI_KEY or a Workers AI binding named AI']}),{status:503,headers:jh});
-      return new Response(JSON.stringify({text,src,sources,left:(+env.AI_DAILY||80)-n-1}),{headers:jh});
+      let text='',src='',model='',why=[],sources=[];
+      // order: the app's pick first (if it can do this job), then the rest. Photos and web search are Gemini only.
+      const pick=PROVIDERS.includes(b.prefer)?b.prefer:'',rd=ready(env),only=img||search;
+      const order=(only?['gemini']:[pick,...PROVIDERS]).filter((x,i,a)=>x&&a.indexOf(x)===i&&rd[x]);
+      for(const p of order){if(text)break;
+        if(p==='gemini')for(const m of GEM_MODELS(env)){try{const g=await gemini(env,m,system,msgs,!!b.json,max,img,search);text=g.t;sources=g.sources;src='gemini';model=m;break}catch(e){why.push(m+': gemini '+String(e.message).replace(/^gemini /,''))}}
+        if(p==='groq')for(const m of GROQ_MODELS(env)){try{text=await oai('https://api.groq.com/openai/v1/chat/completions',env.GROQ_KEY,m,system,msgs,!!b.json,max);src='groq';model=m;break}catch(e){why.push(m+': groq '+e.message)}}
+        if(p==='openrouter')for(const m of OR_MODELS(env)){try{text=await oai('https://openrouter.ai/api/v1/chat/completions',env.OPENROUTER_KEY,m,system,msgs,!!b.json,max,{'X-Title':'City Boi'});src='openrouter';model=m;break}catch(e){why.push(m+': openrouter '+e.message)}}
+        if(p==='cloudflare'){try{text=await cfai(env,system,msgs,max);src='cloudflare';model='workers-ai'}catch(e){why.push('cloudflare: '+e.message)}}}
+      if(!text)return new Response(JSON.stringify({error:'no ai',why:order.length?why:['Add GEMINI_KEY or a Workers AI binding named AI'],ready:rd}),{status:503,headers:jh});
+      return new Response(JSON.stringify({text,src,model,sources,ready:rd,picked:pick&&pick!==src?pick:'',left:(+env.AI_DAILY||80)-n-1}),{headers:jh});
     }
     return new Response('City Boi worker ok',{headers:c});
   },

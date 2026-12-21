@@ -119,7 +119,7 @@ const REP={busy:false,note:''};
 async function makeReport(quiet){if(REP.busy)return;if(!S.watch.length&&!S.tags.length){if(!quiet)SAFE.toast(T('wNeedList'),'info');return}
  REP.busy=true;REP.note='';if(!quiet)WL.paint();
  const user=who()+`\n\nHere is what the creators and hashtags I follow posted lately (from Instagram, read-only):\n${radarCtx()}\n\nWrite my weekly trend report for Saudi men’s fashion content. Use search too for what is trending this week in Saudi Arabia and the GCC. Sections:\n"What’s working for others:" 4 bullets, each naming the account or hashtag it comes from.\n"Trends this week:" 4 bullets (formats, sounds, styles).\n"Try this week:" 3 concrete City Boi post ideas.\nOnly claim what the data or search results show.`;
- try{const j=await AI.call('You are a sharp fashion content strategist in Riyadh. Be specific, short, and honest about small samples.',user,{search:true,max:1200,en:true});
+ try{const j=await AI.call('You are a sharp fashion content strategist in Riyadh. Be specific, short, and honest about small samples.',user,{search:true,max:1200,en:true,task:'sum'});
   S.reports.unshift({id:uid(),ts:now(),mod:now(),text:j.text,sources:(j.sources||[]).slice(0,6)});while(S.reports.length>8){const x=S.reports.pop();S.del[x.id]=Date.now()}save()}
  catch(e){REP.note=AI.why(e)}finally{REP.busy=false;try{localStorage.setItem(KEY+'.reptry',String(Date.now()))}catch(e){}WL.paint()}}
 
@@ -151,7 +151,7 @@ async function diRun(force){if(DI.busy)return;const have=diToday();
  const day=new Date(Date.now()+3*36e5).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
  const user=who()+`\n\nToday is ${day} in Riyadh.\n${radarCtx()||'(No stats loaded yet.)'}\n`+(stars.length?`Ideas I saved before (my taste): ${stars.map(s=>'"'+s+'"').join(', ')}\n`:'')+(caps.length?`Captions I starred: ${caps.map(s=>'"'+s+'"').join(', ')}\n`:'')+(S.swipes.length?`Captions from other creators I saved (inspiration only, never copy): ${S.swipes.slice(0,8).map(s=>'"'+s.text.slice(0,120)+'"').join(', ')}\n`:'')+(recent.length?`Don’t repeat these recent ideas: ${recent.slice(0,15).map(s=>'"'+s+'"').join(', ')}\n`:'')+
   `\nGive me 3 post ideas for today, each doable today in Riyadh with my phone. Lean on what the numbers show works. Reply as JSON only: {"ideas":[{"idea":"one line","format":"Reel/Carousel/Story + length or slides","hook":"first words on screen, max 6 words","caption":"short City Boi caption, English, max 12 words, no hashtags","why":"one short line tied to the data"}]}`;
- try{const j=await AI.call('You plan Instagram posts for a Riyadh men’s fashion creator’s alter ego, City Boi. English only. Practical, specific, never generic.',user,{json:true,max:900,en:true});
+ try{const j=await AI.call('You plan Instagram posts for a Riyadh men’s fashion creator’s alter ego, City Boi. English only. Practical, specific, never generic.',user,{json:true,max:900,en:true,task:'idea'});
   const o=AI.json(j.text),list=(o&&Array.isArray(o.ideas)?o.ideas:[]).map(x=>({idea:String(x.idea||'').trim(),format:String(x.format||'').trim(),hook:String(x.hook||'').trim(),caption:String(x.caption||'').replace(/^["“]|["”]$/g,'').trim(),why:String(x.why||'').trim()})).filter(x=>x.idea).slice(0,3);
   if(!list.length)throw new Error('down');diPut({d:ryToday(),list});
   try{localStorage.setItem(KEY+'.ideahist',JSON.stringify(list.map(x=>x.idea).concat(recent).slice(0,30)))}catch(e){}}
@@ -225,7 +225,7 @@ Object.assign(A,{
  async swDel(v){if(await SAFE.ask(T('dSure'),'',T('wRemove'))){forget(S.swipes,v);save();render(1)}},
  async swPat(){if(S.swipes.length<3){SAFE.toast(T('swNeed'),'info');return}const run=aiOpen(T('swPat').replace('✦ ',''));
   const user=who()+`\n\nThese are captions from other creators that I saved because I liked them:\n${S.swipes.slice(0,30).map(x=>`- ${x.from}${x.likes!=null?' ('+x.likes+' likes)':''}: "${x.text.slice(0,300)}"`).join('\n')}\n\nWhat do the best ones have in common? Look at length, first words, emojis, questions, line breaks, tone, calls to action. Give 5 short bullets, then "Try in City Boi’s voice:" with 3 example captions of my own (6 words or fewer, never copying theirs).`;
-  try{const j=await AI.call('You study Instagram captions. Be specific and short.',user,{max:900,en:true});aiFill(run,`<div class="aitext" dir="auto">${fmt(j.text)}</div><button class="btn wide" data-act="aiCopy">${esc(T('copy'))}</button>${foot(j)}`);AI.last=j.text}
+  try{const j=await AI.call('You study Instagram captions. Be specific and short.',user,{max:900,en:true,task:'sum'});aiFill(run,`<div class="aitext" dir="auto">${fmt(j.text)}</div><button class="btn wide" data-act="aiCopy">${esc(T('copy'))}</button>${AI.nextAI(j.src)?`<button class="btn alt wide" data-act="aiAgain" data-v="swPat:${AI.nextAI(j.src)}" style="margin-top:8px">${esc(T('aiOther'))} (${esc(AINAME[AI.nextAI(j.src)])})</button>`:''}${foot(j)}`);AI.last=j.text}
   catch(e){aiFill(run,fbNote(e)+patLocal())}},
  wsub(v){wsub=v;try{localStorage.setItem(KEY+'.wsub',v)}catch(e){}if(v==='tags')WL.left();render(1)},
  wRef(v){WL.load('user',v,true)},

@@ -80,7 +80,7 @@ function cbAIPrompt(shown){const st=S.stars.slice(0,60).map(s=>'"'+s.text+'"'+(s
  `\n\nFirst work out what my starred captions share: length, angle, words, rhythm, humour, places, pieces. Then write 20 NEW captions that I would star: same taste, new words and ideas, not near-copies of my stars. English only, 6 words or fewer per line, at most one emoji in the whole set, no hashtags.\nReturn JSON only: {"taste":"one short line describing my taste","captions":[{"t":"caption","a":"mystery|flex|humour|city|brand|one|q|two"}]}`}
 async function cbRunAI(more){if(CBV.busy)return;if(S.stars.length<3){SAFE.toast(T('cbNeed'),'info');return}
  CBV.busy=true;CBV.open=1;CBV.note='';render(1);const shown=more&&CBV.ai?CBV.ai.list.map(x=>x.t):[];
- try{const j=await AI.call('You write short Instagram captions for City Boi, the alter ego of a Riyadh men’s fashion creator. You learn his taste from what he starred. English only. Original lines only.',cbAIPrompt(shown),{json:true,max:1500,en:true});
+ try{const j=await AI.call('You write short Instagram captions for City Boi, the alter ego of a Riyadh men’s fashion creator. You learn his taste from what he starred. English only. Original lines only.',cbAIPrompt(shown),{json:true,max:1500,en:true,task:'cap',prefer:CBV.force||undefined});
   const o=AI.json(j.text),raw=o&&Array.isArray(o.captions)?o.captions:[];const out=[];
   for(const x of raw){const t=String(typeof x==='string'?x:x&&x.t||'').replace(/^["“]|["”]$/g,'').replace(/\\n/g,'\n').trim(),a=String(x&&x.a||'').toLowerCase();
    if(!t||t.length>90||cwBlocked(t)||starOf(t)||S.stars.some(s=>near(t,s.text))||shown.some(y=>near(t,y))||out.some(y=>near(t,y.t)))continue;out.push({t,a:ANGLES.includes(a)?a:''})}
@@ -99,3 +99,13 @@ async function cbRunAI(more){if(CBV.busy)return;if(S.stars.length<3){SAFE.toast(
 Object.assign(A,{cbAI(){cbRunAI(false)},cbAIMore(){cbRunAI(true)},cbAIClear(){CBV.ai=null;CBV.note='';cbKeep();render(1)}});
 /* starring from the bank or the AI list remembers the angle too */
 {const _s=A.cwStar;A.cwStar=function(v,e){_s.call(A,v,e);const s=starOf(v);if(s&&!s.a){const x=(CBV.ai?CBV.ai.list:[]).concat(cbBuild().slice(0,0)).find(y=>y.t===v)||(CBV.rank||[]).find(y=>y.t===v);if(x&&x.a){s.a=x.a;touch(s);save()}}}}
+
+/* ↻ Try another AI: runs the same request on the next ready AI, once */
+const altBtn=(act,src)=>{const n=AI.nextAI(src||'gemini');return n?`<button class="btn alt sm" data-act="${act}" data-v="${n}">${esc(T('aiOther'))} (${esc(AINAME[n])})</button>`:''};
+{const _w=vCapWriter;vCapWriter=function(){let h=_w();const k='data-act="cwMore"';const i=h.indexOf(k);if(i<0||!CW.via)return h;const e=h.indexOf('</button>',i)+9;return h.slice(0,e)+altBtn('cwAlt',CW.via.src)+h.slice(e)}}
+{const _b=vCapBank;vCapBank=function(){let h=_b();const k='data-act="cbAIMore"';const i=h.indexOf(k);if(i<0||!CBV.ai||CBV.ai.fb)return h;const e=h.indexOf('</button>',i)+9;return h.slice(0,e)+altBtn('cbAlt',CBV.ai.src)+h.slice(e)}}
+Object.assign(A,{
+ cwAlt(v){CW.force=v;cwRun(true).finally(()=>{CW.force=null})},
+ cbAlt(v){CBV.force=v;cbRunAI(true).finally(()=>{CBV.force=null})},
+ aiAgain(v){const[act,p]=String(v).split(':');AI.force=p;if(A[act])A[act]()}
+});

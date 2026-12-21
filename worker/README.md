@@ -4,9 +4,11 @@
 nothing is shared, and Big Plans' Worker is never changed.
 
 It does two things:
-- `POST /ai/<device code>`: the AI helper. Gemini first (secret `GEMINI_KEY`); Cloudflare
-  Workers AI as a backup for plain text (binding `AI`). It can take one small photo and
-  use Google Search with sources. Daily cap per device: `AI_DAILY` (default 80).
+- `POST /ai/<device code>`: the AI helper, free AIs only. Tries the app's pick first, then
+  Gemini (secret `GEMINI_KEY`), Groq (`GROQ_KEY`), OpenRouter free models (`OPENROUTER_KEY`)
+  and Cloudflare Workers AI (binding `AI`). Photos and Google Search use Gemini only.
+  Optional `GROQ_MODELS` / `OR_MODELS` (comma lists) change the models. Daily cap per device:
+  `AI_DAILY` (default 80).
 - `/ig/<code>`: My stats and Watchlist from Instagram, read-only (no posting, replies or DMs).
   It needs the secrets `META_TOKEN` (a system-user token from Meta Business Suite with only
   instagram_basic, instagram_manage_insights, pages_read_engagement, pages_show_list) and
@@ -20,6 +22,8 @@ It does two things:
 4. Your Worker → Settings → Bindings → Add → KV namespace → variable name `SUBS` → pick `cityboi`.
 5. (Optional backup AI) Bindings → Add → Workers AI → variable name `AI`.
 6. Settings → Variables and Secrets → Add → type Secret → `GEMINI_KEY` (from Google AI Studio).
+   Optional free backups, each its own Secret: `GROQ_KEY` (console.groq.com → API Keys) and
+   `OPENROUTER_KEY` (openrouter.ai → Keys). Use keys made only for City Boi.
 7. (For My stats) add the secrets `META_TOKEN` and `IG_CODE`, and
    Settings → Trigger events → Cron → `0 * * * *` (every hour: saves story stats before they
    vanish; refreshes profile and posts at 03:00, audience 04:00, watchlist 05:00, hashtags 06:00 Riyadh).

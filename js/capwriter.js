@@ -89,7 +89,7 @@ function cwPick(list,shown){const out=[],seen=[...(shown||[])];
 
 async function cwRun(more){if(CW.busy)return;CW.busy=true;CW.note='';CW.via=null;
  const shown=more&&CW.res?CW.res.map(x=>x.t):[];render(1);
- const ask=async extra=>{const j=await AI.call('You write short Instagram captions for a Riyadh men’s fashion creator’s alter ego, City Boi. English only. Original lines only.',cwPrompt(shown.concat(extra||[])),{json:true,image:CW.img||'',max:1400,en:true});
+ const ask=async extra=>{const j=await AI.call('You write short Instagram captions for a Riyadh men’s fashion creator’s alter ego, City Boi. English only. Original lines only.',cwPrompt(shown.concat(extra||[])),{json:true,image:CW.img||'',max:1400,en:true,task:'cap',prefer:CW.force||undefined});
   const o=AI.json(j.text),list=o&&Array.isArray(o.captions)?o.captions:[];
   return{j,list:list.map(x=>typeof x==='string'?{t:x,k:'',a:''}:{t:String(x&&x.t||''),k:String(x&&x.k||''),a:String(x&&x.a||'').toLowerCase()}).map(x=>({t:x.t.replace(/^["“]|["”]$/g,'').replace(/\\n/g,'\n').trim(),k:x.k.trim(),a:ANGLES.includes(x.a)?x.a:''}))}};
  try{let{j,list}=await ask();let pick=cwPick(list,shown);
