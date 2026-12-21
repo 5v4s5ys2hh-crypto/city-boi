@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi is its own app. It happens to live on the same web address as Big Plans, so every key here starts with "cityboi_" to keep them apart. */
-const APP_VERSION='7.0';          // keep in step with V in sw.js
+const APP_VERSION='7.1';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,7 +21,7 @@ let SAVE_T=0;
 function saveSoon(){clearTimeout(SAVE_T);SAVE_T=setTimeout(()=>{SAVE_T=0;save()},400)}
 function save(){if(SAVE_T){clearTimeout(SAVE_T);SAVE_T=0}
  try{localStorage.setItem(KEY,JSON.stringify(S));if(SAFE.saveFailed)SAFE.saveFailed=0}catch(e){SAFE.onSaveError()}
- try{GD.sched()}catch(e){}}
+ try{GD.sched()}catch(e){}try{CS.sched()}catch(e){}}
 /* Remove a list item everywhere, and remember it was deleted. */
 function forget(list,id){const i=list.findIndex(x=>x.id===id);if(i>=0)list.splice(i,1);S.del[id]=Date.now()}
 
@@ -73,7 +73,8 @@ function settings(){try{if(GD.on()||GD.cid())GD.load().catch(()=>{})}catch(e){}
  <span class="lbl">${esc(T('language'))}</span>${seg('lang',S.lang,[['en','English'],['ar','العربية']])}
  <span class="lbl">${esc(T('theme'))}</span>${seg('theme',S.theme,[['auto',T('auto')],['light',T('light')],['dark',T('dark')]])}
  <span class="lbl">${esc(T('design'))}</span><div class="dsg">${DESIGNS.map(d=>`<button class="d-${d} ${(S.design||'glass')===d?'on':''}" data-act="design" data-v="${d}" aria-label="${esc(T('d_'+d))}"><i></i>${esc(T('d_'+d))}</button>`).join('')}</div>
- <span class="lbl">${esc(T('driveTitle'))}</span>
+ ${CS.section()}
+ <span class="lbl">${esc(T('driveTitle'))}</span>${CS.ok()?`<div class="help">${esc(S.lang==='ar'?'اختياري: مع الحفظ في السحابة، درايف ما يفتح نوافذ لحاله. يحفظ بس لما تضغط احفظ الحين.':'Optional now: with cloud save on, Drive no longer opens pop-ups by itself. It backs up only when you tap Back up now.')}</div>`:''}
  ${GD.on()?`<div class="help" id="gdmsg">${esc(GD.last||T('driveOn'))}</div><div class="row wrap"><button class="btn sm" data-act="gdBack">${esc(T('backupNow'))}</button><button class="btn alt sm" data-act="gdRestore">${esc(T('restore'))}</button><button class="btn alt sm" data-act="gdOff">${esc(T('disconnect'))}</button></div>`
  :`<div class="help">${esc(T('driveOff'))} ${esc(shared?T('driveShared'):T('driveNoId'))}</div>${shared?'':`<input type="text" id="gdcid" placeholder="${esc(T('clientId'))}" value="${esc(GD.cid())}" autocomplete="off" autocapitalize="off" spellcheck="false">`}<button class="btn" data-act="gdConnect">${esc(T('connect'))}</button><div class="help" id="gdmsg">${esc(GD.last||'')}</div>`}
  <span class="lbl">${esc(T('fileTitle'))}</span><div class="help">${esc(T('fileHelp'))}</div>

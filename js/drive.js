@@ -63,9 +63,9 @@ const GD={
   ${L.length?`<span class="lbl">${esc(T('daily'))}</span>`+L.map(v=>row(v.id,new Date(v.day+'T12:00:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}),sub(v.ap))).join(''):''}</div></div>`},
  async open(id){const r=await GD.api('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',null,true);SAFE.preview(await r.json(),'Google Drive')},
  sched(){if(!GD.on())return;GD.pending=true;const now=Date.now();if(!GD.first)GD.first=now;clearTimeout(GD.timer);GD.timer=setTimeout(()=>{GD.timer=0;GD.first=0;GD.sync()},Math.max(0,Math.min(2000,GD.first+15000-now)))},
- async sync(){if(!GD.on()||!GD.pending||!navigator.onLine)return;try{await GD.push(false);GD.setNeed(false)}catch(e){GD.msg(T('signExpired'),true);GD.setNeed(true)}},
+ async sync(){if(!GD.on()||!GD.pending||!navigator.onLine)return;if(typeof CS!=='undefined'&&CS.ok()&&!(GD.tok&&Date.now()<GD.exp-60000)){GD.pending=false;return}try{await GD.push(false);GD.setNeed(false)}catch(e){GD.msg(T('signExpired'),true);GD.setNeed(true)}},
  setNeed(v){if(GD.need===v)return;GD.need=v;if(tab==='home')render(1)},
- check(){if(!GD.on()||!navigator.onLine||(GD.tok&&Date.now()<GD.exp-60000))return;GD.auth(false).then(()=>{GD.setNeed(false);if(GD.pending)GD.sync()}).catch(()=>GD.setNeed(true))}
+ check(){if(!GD.on()||!navigator.onLine||(GD.tok&&Date.now()<GD.exp-60000))return;if(typeof CS!=='undefined'&&CS.ok()){GD.setNeed(false);return}GD.auth(false).then(()=>{GD.setNeed(false);if(GD.pending)GD.sync()}).catch(()=>GD.setNeed(true))}
 };
 
 const SAFE={
@@ -134,13 +134,13 @@ const SAFE={
 
  saveFailed:0,
  onSaveError(){if(Date.now()-SAFE.saveFailed<60000)return;SAFE.saveFailed=Date.now();SAFE.toast(T('full'),'error');if(tab==='home')setTimeout(()=>render(1),50)},
- banners(){let h='';const st=SAFE.status();
+ banners(){let h=(typeof CS!=='undefined'?CS.banner():'');const st=SAFE.status();
   if(SAFE.saveFailed)h+=`<div class="card warn"><b>${esc(T('full'))}</b></div>`;
   if(GD.on()&&GD.need)h+=`<div class="card row"><div class="sp">${esc(T('signExpired'))}</div><button class="btn sm" data-act="gdReconnect">${esc(T('reconnect'))}</button></div>`;
   if(GD.conflict)h+=`<div class="card warn"><b>${esc(GD.conflict.other?T('conflictOther'):T('conflictMore'))}</b><div class="help">${esc(T('conflictHelp'))}</div><div class="row wrap"><button class="btn sm" data-act="safeConflict" data-v="merge">${esc(T('checkMerge'))}</button><button class="btn alt sm" data-act="safeConflict" data-v="mine">${esc(T('keepMine'))}</button></div></div>`;
   const ex=S.lastExport||0;if(!SAFE.empty(S)&&Date.now()-ex>30*864e5)h+=`<div class="card row"><div class="sp">${esc(ex?T('exportMonth'):T('exportNudge'))}</div><button class="btn sm" data-act="safeExport">${esc(T('export'))}</button></div>`;
   return h+`<button class="bkst ${st.c}" data-act="settings">${esc(st.t)}</button>`},
- status(){if(!GD.on())return{c:'bad',t:T('bkOff')};if(GD.conflict)return{c:'bad',t:T('bkPaused')};if(GD.need)return{c:'bad',t:T('bkSign')};
+ status(){const cs=typeof CS!=='undefined'&&CS.status();if(cs)return cs;if(!GD.on())return{c:'bad',t:T('bkOff')};if(GD.conflict)return{c:'bad',t:T('bkPaused')};if(GD.need)return{c:'bad',t:T('bkSign')};
   const t=+SAFE.ls('gdlast')||0;if(!t)return{c:'mid',t:T('bkNot')};return{c:Date.now()-t>864e5?'bad':'ok',t:T('bkDone')+' · '+SAFE.ago(t)}}
 };
 GD.seen=+(SAFE.ls('seen')||0);
