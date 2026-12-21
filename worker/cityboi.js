@@ -30,7 +30,7 @@ async function cfai(env,system,msgs,max){const r=await env.AI.run(env.CF_MODEL||
 /* Free backup AIs, OpenAI-style APIs. Keys live only in Cloudflare secrets: GROQ_KEY, OPENROUTER_KEY.
    GROQ_MODELS / OR_MODELS (comma lists) can override the models without touching this code. */
 const GROQ_MODELS=env=>String(env.GROQ_MODELS||'llama-3.3-70b-versatile,llama-3.1-8b-instant').split(',').map(x=>x.trim()).filter(Boolean);
-const OR_MODELS=env=>String(env.OR_MODELS||'meta-llama/llama-3.3-70b-instruct:free,deepseek/deepseek-chat-v3-0324:free,google/gemma-3-27b-it:free').split(',').map(x=>x.trim()).filter(Boolean);
+const OR_MODELS=env=>String(env.OR_MODELS||'openrouter/free,meta-llama/llama-3.3-70b-instruct:free,deepseek/deepseek-chat-v3-0324:free,google/gemma-3-27b-it:free').split(',').map(x=>x.trim()).filter(Boolean);
 async function oai(url,key,model,system,msgs,json,max,extra){
   const body={model,messages:[{role:'system',content:system},...msgs],temperature:.8,max_tokens:Math.min(Math.max(max,300),1500)};if(json)body.response_format={type:'json_object'};
   let r=await fetch(url,{method:'POST',headers:Object.assign({'content-type':'application/json',authorization:'Bearer '+key},extra||{}),body:JSON.stringify(body)});
