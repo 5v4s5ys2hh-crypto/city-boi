@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi is its own app. It happens to live on the same web address as Big Plans, so every key here starts with "cityboi_" to keep them apart. */
-const APP_VERSION='7.1';          // keep in step with V in sw.js
+const APP_VERSION='7.2';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,7 +11,7 @@ const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Strin
 /* ---------- state ----------
    Lists hold objects with an id and a "mod" time, so two copies can be merged without losing anything.
    Deleting something records its id in S.del, so a merge doesn't bring it back. */
-const DEF=()=>({v:1,lang:'en',theme:'auto',design:'glass',name:'Faisal',handle:'faisal.moh_',del:{},lastExport:0});
+const DEF=()=>({v:1,lang:'en',theme:'auto',design:'glass',look:'cityboi',lookPair:{on:false,day:'cityboi',night:'sunset'},name:'Faisal',handle:'faisal.moh_',del:{},lastExport:0});
 let S=DEF();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(DEF(),o)}catch(e){}
 let tab='home';
@@ -55,8 +55,9 @@ function vSoon(titleKey,listKey,part,tint){
 
 const VIEWS={home:vHome};
 
-function applyTheme(){const r=document.documentElement;r.dataset.t=S.theme;r.dataset.design=S.design||'glass';
- r.classList.toggle('dark',S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches));
+function curLook(){const p=S.lookPair||{};if(p.on){const h=new Date().getHours();return(h>=19||h<5)?p.night:p.day}return S.look||'cityboi'}
+function applyTheme(){const r=document.documentElement,lk=curLook();r.dataset.t=S.theme;r.dataset.design=S.design||'glass';r.dataset.look=lk;
+ r.classList.toggle('dark',lk==='cityboi'?(S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)):LOOK_DARK[lk]===1);
  r.lang=S.lang;r.dir=S.lang==='ar'?'rtl':'ltr';$('ttl').textContent=T('app');document.title=T('app')}
 function renderNav(){const G=window.PlannerGlass,n=$('nav'),p=$('navp');
  if(G){p.hidden=true;n.hidden=false;G.nav(n,TABS.map(t=>({value:t[0],label:T(t[0]),icon:t[1]})),tab,v=>A.tab(v));return}
@@ -65,12 +66,27 @@ function render(keep){const y=scrollY;applyTheme();renderNav();$('app').innerHTM
 
 /* ---------- settings ---------- */
 const DESIGNS=['glass','clean','paper','glow','street'];
+/* [id, background, card, accent, tile] for the little previews */
+const LOOKS=[['cityboi','linear-gradient(170deg,#f6f4ed,#f3eab7)','rgba(255,255,255,.85)','#151512','#e1bbca'],
+ ['indigo','linear-gradient(170deg,#f3f4fb,#dfe1f3)','rgba(255,255,255,.75)','#2f33c9','#d6d4f7'],
+ ['sage','linear-gradient(175deg,#f2f6ef,#c9dbc5)','rgba(255,255,255,.7)','#2d4733','#bcd6b4'],
+ ['desk','linear-gradient(90deg,#1d2945 0 22%,#f4f5f8 22%)','#fff','#1d2945','#dceafd'],
+ ['becoming','linear-gradient(170deg,#f7e9e7,#e6c5c8)','rgba(255,249,247,.8)','#6c1a2e','#dfb8c0'],
+ ['sunset','radial-gradient(90% 60% at 50% 110%,#f2785a,transparent 70%),linear-gradient(180deg,#0b090b,#2a1216)','linear-gradient(140deg,rgba(242,138,104,.5),rgba(120,80,200,.35))','#ffd1b3','#f28a68']];
+const LOOK_DARK={sunset:1};
+const lookName=id=>T('lk_'+id);
+function lookSw(x,on,act){return`<button class="pal${on?' on':''}" data-act="${act}" data-v="${x[0]}" aria-pressed="${on}"><span class="psw" style="background:${x[1]}"><b style="background:${x[3]}"></b><i style="background:${x[2]}"></i><em style="background:${x[4]}"></em></span><span class="pnm">${esc(lookName(x[0]))}</span></button>`}
+function looksBlock(){const p=S.lookPair||{on:false,day:'cityboi',night:'sunset'},opt=v=>LOOKS.map(x=>`<option value="${x[0]}"${v===x[0]?' selected':''}>${esc(lookName(x[0]))}</option>`).join('');
+ return`<span class="lbl">${esc(T('colours'))}</span>${seg('lookMode',p.on?'pair':'one',[['one',T('oneLook')],['pair',T('dayNight')]])}<div style="height:10px"></div>
+ ${p.on?`<div class="pairrow"><label class="help">${esc(T('dayLook'))}<select data-chg="lookDay">${opt(p.day)}</select></label><label class="help">${esc(T('nightLook'))}<select data-chg="lookNight">${opt(p.night)}</select></label></div><div class="help">${esc(T('pairHelp'))}</div>`
+ :`<div class="pals">${LOOKS.map(x=>lookSw(x,(S.look||'cityboi')===x[0],'look')).join('')}</div><div class="help">${esc(T('lookHelp'))}</div>`}`}
 function seg(act,cur,opts){return`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?'on':''}" data-act="${act}" data-v="${o[0]}">${esc(o[1])}</button>`).join('')}</div>`}
 function settings(){try{if(GD.on()||GD.cid())GD.load().catch(()=>{})}catch(e){}
  const shared=!!GD.sharedCid();
  return`<div class="sheet" data-act="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(T('settings'))}">
  <div class="row"><h2 class="sp">${esc(T('settings'))}</h2><button class="iconbtn" data-act="closeSheet" aria-label="${esc(T('close'))}">✕</button></div>
  <span class="lbl">${esc(T('language'))}</span>${seg('lang',S.lang,[['en','English'],['ar','العربية']])}
+ ${looksBlock()}
  <span class="lbl">${esc(T('theme'))}</span>${seg('theme',S.theme,[['auto',T('auto')],['light',T('light')],['dark',T('dark')]])}
  <span class="lbl">${esc(T('design'))}</span><div class="dsg">${DESIGNS.map(d=>`<button class="d-${d} ${(S.design||'glass')===d?'on':''}" data-act="design" data-v="${d}" aria-label="${esc(T('d_'+d))}"><i></i>${esc(T('d_'+d))}</button>`).join('')}</div>
  ${CS.section()}
@@ -91,6 +107,8 @@ const A={
  closeSheet(el,e){if(e&&el.classList.contains('sheet')&&e.target!==el)return;$('sheet').innerHTML='';render(1)},
  lang(v){S.lang=v;save();render(1);$('sheet').innerHTML=settings()},
  theme(v){S.theme=v;save();applyTheme();$('sheet').innerHTML=settings()},
+ look(v){if(!LOOKS.some(x=>x[0]===v))return;S.look=v;save();applyTheme();$('sheet').innerHTML=settings()},
+ lookMode(v){S.lookPair=Object.assign({on:false,day:S.look||'cityboi',night:'sunset'},S.lookPair||{});S.lookPair.on=v==='pair';save();applyTheme();$('sheet').innerHTML=settings()},
  design(v){if(!DESIGNS.includes(v))return;S.design=v;save();applyTheme();$('sheet').innerHTML=settings()},
  nextLine(){lineI=(lineI+1)%LINES.length;render(1)},
  copyLine(){copyText(LINES[lineI])},
@@ -105,3 +123,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  if(el.dataset.act==='closeSheet'){f(el,e);return}
  e.preventDefault();f(el.dataset.v!==undefined?el.dataset.v:el,e)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').innerHTML)$('sheet').innerHTML=''});
+
+/* look pickers (day and night) */
+document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.chg;if(k!=='lookDay'&&k!=='lookNight')return;S.lookPair=Object.assign({on:true,day:'cityboi',night:'sunset'},S.lookPair||{});S.lookPair[k==='lookDay'?'day':'night']=e.target.value;save();applyTheme()});
+setInterval(()=>{if((S.lookPair||{}).on)applyTheme()},60000);
