@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi is its own app. It happens to live on the same web address as Big Plans, so every key here starts with "cityboi_" to keep them apart. */
-const APP_VERSION='7.3';          // keep in step with V in sw.js
+const APP_VERSION='7.4';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -113,7 +113,7 @@ const A={
  nextLine(){lineI=(lineI+1)%LINES.length;render(1)},
  copyLine(){copyText(LINES[lineI])},
  gdOff(){try{localStorage.removeItem(KEY+'.gdon')}catch(e){}GD.tok=null;$('sheet').innerHTML=settings();render(1)},
- async update(){try{const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();if(r.waiting||r.installing){location.reload();return}}}catch(e){}SAFE.toast(T('updated'),'info')}
+ async update(){const r=window.checkUpdate?await checkUpdate():'offline';SAFE.toast(T(r==='new'?'updGet':r==='latest'?'updated':'updOff'),'info')}
 };
 function copyText(t){const done=()=>SAFE.toast(T('copied'),'success');
  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();
