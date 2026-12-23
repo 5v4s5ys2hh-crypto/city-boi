@@ -1,7 +1,7 @@
 /* City Boi offline cache. Big Plans lives at the same web address and has its own caches:
    only caches whose names start with "cityboi-" are ever touched here. */
-const V='cityboi-v8.0';
-const CORE=['./','./index.html','./js/motion.js','./js/i18n.js','./js/core.js','./js/drive.js','./js/cloud.js','./js/content.js','./js/looks.js','./js/tryon.js','./js/cityboi.js','./js/art.js','./js/agencies.js','./js/ai.js','./js/stats.js','./js/shop.js','./js/camtips.js','./js/camera2.js','./js/capwriter.js','./js/capbank.js','./js/capprompt.js','./js/radar.js','./js/igoff.js','./img/rc/rc1.jpg','./img/rc/rc2.jpg','./img/rc/rc3.jpg','./img/rc/rc4.jpg','./img/rc/rc5.jpg','./img/rc/rc6.jpg','./img/rc/rc7.jpg','./img/rc/rc8.jpg','./img/rc/rc8b.jpg','./manifest.webmanifest',
+const V='cityboi-v8.1';
+const CORE=['./','./index.html','./js/net.js','./js/motion.js','./js/i18n.js','./js/core.js','./js/drive.js','./js/cloud.js','./js/content.js','./js/looks.js','./js/tryon.js','./js/cityboi.js','./js/art.js','./js/agencies.js','./js/ai.js','./js/stats.js','./js/shop.js','./js/camtips.js','./js/camera2.js','./js/capwriter.js','./js/capbank.js','./js/capprompt.js','./js/radar.js','./js/igoff.js','./img/rc/rc1.jpg','./img/rc/rc2.jpg','./img/rc/rc3.jpg','./img/rc/rc4.jpg','./img/rc/rc5.jpg','./img/rc/rc6.jpg','./img/rc/rc7.jpg','./img/rc/rc8.jpg','./img/rc/rc8b.jpg','./manifest.webmanifest',
  './glass/dist/glass.js','./glass/dist/glass.css',
  './fonts/inter.woff2','./fonts/instrument-serif.woff2','./fonts/instrument-serif-italic.woff2','./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-600.woff2',
  './icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
@@ -19,6 +19,12 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
     if(!r||!r.ok)throw new Error('could not save '+u);
     await c.put(u,r)};
   await Promise.all(Array.from({length:6},async()=>{while(i<list.length)await one(list[i++])}));
+  /* The phone keeps the app as one page with all its code inside. Opening then needs a single read, so it can not
+     come up half loaded (on a dead signal one of the separate files once failed and the app stayed empty). */
+  try{let h=await(await c.match(PAGE)).text();
+    for(const[tag,src]of[...h.matchAll(/<script src="([\w./-]+\.js)"><\/script>/g)]){const r=await c.match('./'+src);if(!r)continue;
+      const js=(await r.text()).replace(/<\/script/gi,'<\\/script');if(/<!--[\s\S]*<script/i.test(js))continue;h=h.replace(tag,()=>'<script>\n'+js+'\n</scr'+'ipt>')}
+    await c.put(PAGE,new Response(h,{headers:{'content-type':'text/html; charset=utf-8'}}))}catch(x){}
   await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   for(const k of await caches.keys()){

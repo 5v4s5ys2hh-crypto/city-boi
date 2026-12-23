@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi is its own app. It happens to live on the same web address as Big Plans, so every key here starts with "cityboi_" to keep them apart. */
-const APP_VERSION='8.0';          // keep in step with V in sw.js
+const APP_VERSION='8.1';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -59,9 +59,9 @@ function curLook(){const p=S.lookPair||{};if(p.on){const h=new Date().getHours()
 function applyTheme(){const r=document.documentElement,lk=curLook();r.dataset.t=S.theme;r.dataset.design=S.design||'glass';r.dataset.look=lk;
  r.classList.toggle('dark',lk==='cityboi'?(S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)):LOOK_DARK[lk]===1);
  r.lang=S.lang;r.dir=S.lang==='ar'?'rtl':'ltr';$('ttl').textContent=T('app');document.title=T('app')}
-function renderNav(){const G=window.PlannerGlass,n=$('nav'),p=$('navp');
+function renderNav(){const G=MO.light()?null:window.PlannerGlass,n=$('nav'),p=$('navp');
  if(G){p.hidden=true;n.hidden=false;G.nav(n,TABS.map(t=>({value:t[0],label:T(t[0]),icon:t[1]})),tab,v=>A.tab(v));return}
- n.hidden=true;p.hidden=false;p.innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}" aria-label="${esc(T(t[0]))}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[1]}</svg><span>${esc(T(t[0]))}</span></button>`).join('')}
+ n.hidden=true;p.hidden=false;MO.nav(p,TABS.map(t=>({v:t[0],label:T(t[0]),icon:t[1]})),tab,'data-act')}
 function render(keep){const y=scrollY;applyTheme();renderNav();$('app').innerHTML=VIEWS[tab]();$('app').dataset.anim=keep?'0':(window.slideDir>0?'n':window.slideDir<0?'p':'1');window.slideDir=0;scrollTo(0,keep?y:0)}
 
 /* ---------- settings ---------- */
@@ -90,6 +90,7 @@ function settings(){try{if(GD.on()||GD.cid())GD.load().catch(()=>{})}catch(e){}
  <span class="lbl">${esc(T('theme'))}</span>${seg('theme',S.theme,[['auto',T('auto')],['light',T('light')],['dark',T('dark')]])}
  <span class="lbl">${esc(T('design'))}</span><div class="dsg">${DESIGNS.map(d=>`<button class="d-${d} ${(S.design||'glass')===d?'on':''}" data-act="design" data-v="${d}" aria-label="${esc(T('d_'+d))}"><i></i>${esc(T('d_'+d))}</button>`).join('')}</div>
  <span class="lbl">${esc(T('motion'))}</span>${seg('motion',S.motion===false?'off':'on',[['on',T('mOn')],['off',T('mOff')]])}<div class="help">${esc(T('motionHelp'))}</div>
+ <span class="lbl">${esc(T('bar'))}</span>${seg('bar',S.bar||'auto',[['auto',T('auto')],['glass',T('barG')],['light',T('barL')]])}<div class="help">${esc(T('barHelp'))}</div>
  ${CS.section()}
  <span class="lbl">${esc(T('driveTitle'))}</span>${CS.ok()?`<div class="help">${esc(S.lang==='ar'?'اختياري: مع الحفظ في السحابة، درايف ما يفتح نوافذ لحاله. يحفظ بس لما تضغط احفظ الحين.':'Optional now: with cloud save on, Drive no longer opens pop-ups by itself. It backs up only when you tap Back up now.')}</div>`:''}
  ${GD.on()?`<div class="help" id="gdmsg">${esc(GD.last||T('driveOn'))}</div><div class="row wrap"><button class="btn sm" data-act="gdBack">${esc(T('backupNow'))}</button><button class="btn alt sm" data-act="gdRestore">${esc(T('restore'))}</button><button class="btn alt sm" data-act="gdOff">${esc(T('disconnect'))}</button></div>`
@@ -110,7 +111,8 @@ const A={
  theme(v){S.theme=v;save();applyTheme();$('sheet').innerHTML=settings()},
  look(v){if(!LOOKS.some(x=>x[0]===v))return;S.look=v;save();applyTheme();$('sheet').innerHTML=settings()},
  lookMode(v){S.lookPair=Object.assign({on:false,day:S.look||'cityboi',night:'sunset'},S.lookPair||{});S.lookPair.on=v==='pair';save();applyTheme();$('sheet').innerHTML=settings()},
- motion(v){S.motion=v!=='off';save();$('sheet').innerHTML=settings()},
+ bar(v){S.bar=v;save();renderNav();$('sheet').innerHTML=settings()},
+ motion(v){S.motion=v!=='off';save();renderNav();$('sheet').innerHTML=settings()},
  design(v){if(!DESIGNS.includes(v))return;S.design=v;save();applyTheme();$('sheet').innerHTML=settings()},
  nextLine(){lineI=(lineI+1)%LINES.length;render(1)},
  copyLine(){copyText(LINES[lineI])},
