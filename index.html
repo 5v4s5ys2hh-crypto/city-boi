@@ -38,6 +38,8 @@
 [dir=rtl]{--sans:'Plex Arabic','Inter',system-ui,sans-serif;--serif:'Plex Arabic','Instrument Serif',serif}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[data-act],summary{cursor:pointer}/* Safari only sends taps to things that look tappable */
+input[type=search]{-webkit-appearance:none;appearance:none}input[type=search]::-webkit-search-decoration,input[type=search]::-webkit-search-results-button{display:none}
 html{-webkit-text-size-adjust:100%;background:var(--base)}
 body{margin:0;min-height:100vh;color:var(--ink);font:400 17px/1.45 var(--sans);background:var(--base);-webkit-font-smoothing:antialiased;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--blobs);pointer-events:none}
