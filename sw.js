@@ -1,6 +1,6 @@
 /* City Boi offline cache. Big Plans lives at the same web address and has its own caches:
    only caches whose names start with "cityboi-" are ever touched here. */
-const V='cityboi-v8.2';
+const V='cityboi-v8.3';
 const CORE=['./','./index.html','./js/net.js','./js/motion.js','./js/i18n.js','./js/core.js','./js/drive.js','./js/cloud.js','./js/content.js','./js/looks.js','./js/tryon.js','./js/cityboi.js','./js/art.js','./js/agencies.js','./js/ai.js','./js/stats.js','./js/shop.js','./js/camtips.js','./js/camera2.js','./js/capwriter.js','./js/capbank.js','./js/capprompt.js','./js/radar.js','./js/igoff.js','./img/rc/rc1.jpg','./img/rc/rc2.jpg','./img/rc/rc3.jpg','./img/rc/rc4.jpg','./img/rc/rc5.jpg','./img/rc/rc6.jpg','./img/rc/rc7.jpg','./img/rc/rc8.jpg','./img/rc/rc8b.jpg','./manifest.webmanifest',
  './glass/dist/glass.js','./glass/dist/glass.css',
  './fonts/inter.woff2','./fonts/instrument-serif.woff2','./fonts/instrument-serif-italic.woff2','./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-600.woff2',

@@ -7,7 +7,7 @@ It does two things:
 - `POST /ai/<device code>`: the AI helper, free AIs only. Tries the app's pick first, then
   Gemini (secret `GEMINI_KEY`), Groq (`GROQ_KEY`), OpenRouter free models (`OPENROUTER_KEY`)
   and Cloudflare Workers AI (binding `AI`). Photos and Google Search use Gemini only.
-  Optional `GROQ_MODELS` / `OR_MODELS` (comma lists) change the models. Daily cap per device:
+  Daily cap per device:
   `AI_DAILY` (default 80).
 - `/ig/<code>`: My stats and Watchlist from Instagram, read-only (no posting, replies or DMs).
   It needs the secrets `META_TOKEN` (a system-user token from Meta Business Suite with only
@@ -30,3 +30,9 @@ It does two things:
 8. In City Boi: ⚙️ → AI helper → paste `https://cityboi.<your-subdomain>.workers.dev` → Save → Test it.
 
 Never put keys in this repo. They only go in Cloudflare's Variables and Secrets.
+
+## Free AI models change
+Companies retire free models every few months. Version 3 of this Worker copes by itself: it tries the usual names, and when they
+are gone it asks each company which models exist today and uses a free one (OpenRouter: only ids ending in `:free`).
+To force a model, add a Text variable: `GEMINI_MODEL`, `GROQ_MODELS`, `OR_MODELS` or `CF_MODEL` (comma lists).
+To update the code later, open the help page (`worker/` in the app's address), which has a copy button.

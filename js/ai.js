@@ -139,7 +139,7 @@ function aiPickUI(){const rd=AI.ready(),ps=['auto','gemini','groq','openrouter']
 const _settings=settings;settings=function(){const h=_settings(),u=AI.url(),left=AI.left(),bp=AI.old();
  const box=`<span class="lbl">${esc(T('aiTitle'))}</span><div class="srow" style="border:0;padding-top:0"><span class="sp help" style="margin:0">${esc(T('aiHelp'))}</span><button class="sw" role="switch" aria-checked="${AI.on()}" data-act="aiToggle" aria-label="${esc(T('aiTitle'))}"></button></div>
  ${bp?`<div class="help">⚠️ ${esc(T('aiFound'))}</div>`:''}<input type="text" id="aiurl" placeholder="${esc(T('aiUrlPh'))}" value="${esc(u)}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
- <div class="row wrap"><button class="btn sm" data-act="aiSaveUrl">${esc(T('aiSaveUrl'))}</button><button class="btn alt sm" data-act="aiTest">${esc(T('aiTest'))}</button><span class="help" id="aimsg" style="margin:0">${left!=null?esc(T('aiLeft'))+': '+left:''}</span></div>${aiPickUI()}`;
+ <div class="row wrap"><button class="btn sm" data-act="aiSaveUrl">${esc(T('aiSaveUrl'))}</button><button class="btn alt sm" data-act="aiTest">${esc(T('aiTest'))}</button><span class="help" id="aimsg" style="margin:0">${left!=null?esc(T('aiLeft'))+': '+left:''}</span></div><span class="lbl">${S.lang==='ar'?'المساعدة والإصلاح':'Help and repair'}</span><div class="help">${S.lang==='ar'?'وش تسوي إذا الذكاء أو الحفظ أو جوال جديد احتاج شي. وفيها كود الـ Worker الجديد جاهز للنسخ.':'What to do if the AI, cloud save or a new phone needs attention. It also has the newest Worker code, ready to copy.'}</div><a class="btn alt sm" href="worker/" style="display:inline-block;margin:8px 0 4px;text-decoration:none">${S.lang==='ar'?'افتح صفحة المساعدة':'Open the help page'}</a>${aiPickUI()}`;
  const k='<span class="lbl">'+esc(T('about'))+'</span>';return h.includes(k)?h.replace(k,box+k):h};
 
 Object.assign(A,{
@@ -155,5 +155,15 @@ Object.assign(A,{
  aiBrief(v){brief(v)},
  aiToggle(){AI.ls('aion',AI.on()?'0':'1');$('sheet').innerHTML=settings()},
  aiSaveUrl(){const v=(($('aiurl')||{}).value||'').trim().replace(/\/+$/,'');if(v&&!/^https:\/\/[^\s/]+\.[^\s]+$/.test(v)){SAFE.toast(T('aiNoUrl'),'error');return}AI.ls('aiurl',v);SAFE.toast('✓','success');$('sheet').innerHTML=settings()},
- async aiTest(){const m=$('aimsg');if(m)m.textContent=T('aiThinking');try{const j=await AI.call('Reply with one short friendly line.','Say hi to City Boi in 5 words.',{max:60});if(m)m.textContent=T('aiTestOk')+' ('+(AINAME[j.src]||'Gemini')+')'+(typeof j.left==='number'?' · '+T('aiLeft')+': '+j.left:'')+(j.ready?' · '+T('aiReady')+': '+Object.keys(j.ready).filter(k=>j.ready[k]).map(k=>AINAME[k]).join(', '):'')}catch(e){if(m)m.textContent=AI.why(e)+(AI.reason(e)?' '+AI.reason(e):'')}}
+ // Really asks each AI one tiny question, so a tick means it answered just now.
+ async aiTest(){const m=()=>$('aimsg'),say=t=>{const e=m();if(e)e.textContent=t},ar=S.lang==='ar',u=AI.url();say(T('aiThinking'));
+  if(!AI.on()||!u||navigator.onLine===false){say(AI.why(new Error(!AI.on()?'off':!u?'nourl':'offline')));return}
+  try{const at=u+'/ai/'+AI.tok(),o={credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'};let v=0,rd=null;try{const j=JSON.parse(await(await fetch(at,o)).text());v=j.v||0;rd=j.ready}catch(e){if(e&&e.name==='NetError')throw e}
+   if(rd)AI.ls('aiready',JSON.stringify(rd));else rd=AI.ready()||{gemini:1,groq:1,openrouter:1,cloudflare:1};
+   const R=[];for(const p of ['gemini','groq','openrouter','cloudflare'].filter(p=>rd[p])){say(R.concat(AINAME[p]+'…').join(' · '));let a={},st=0;
+    try{const r=await fetch(at,Object.assign({method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({system:'Reply with one word.',messages:[{role:'user',content:'Say OK'}],max:100,prefer:p,only:true})},o));st=r.status;a=await r.json()}catch(e){}
+    if(typeof a.left==='number')AI.ls('aileft',JSON.stringify({d:ryToday(),n:a.left}));const w=(a.why||[]).join(' ');
+    R.push(AINAME[p]+(a.src===p?' ✓':': '+(st===429||/\b429\b/.test(w)?T('aiSBusy'):/\b40[13]\b|api key/i.test(w)?T('aiSKey'):T('aiSDown'))))}
+   say(R.join(' · ')+(v>=3?'':ar?'. الـ Worker كوده قديم ويطلب ذكاء متوقف. الخطوات في صفحة المساعدة تحت.':'. Your Worker has older code that asks for retired AI models. The help page below shows how to update it.'))}
+  catch(e){say(T('aiDown'))}}
 });

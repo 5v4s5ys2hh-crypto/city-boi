@@ -22,5 +22,7 @@ hosted on GitHub Pages. It works offline, in Arabic and English, light and dark.
 
 City Boi shares its web address with Big Plans, so everything it stores starts with `cityboi`.
 
+Help for the owner (update the Worker, new phone, AI problems): https://5v4s5ys2hh-crypto.github.io/city-boi/worker/
+
 ## Releasing a new version
-Change `APP_VERSION` in `js/core.js` and `V` in `sw.js` together.
+Edit the files directly; there is no build step. Change `APP_VERSION` in `js/core.js` and `V` in `sw.js` together.

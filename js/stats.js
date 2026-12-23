@@ -5,7 +5,7 @@
    the story history in S.igStories (backed up and merged like every list) so it is never lost. */
 
 Object.assign(WORDS.en,{
- aStats:'My stats',stSetup:'Set up My stats',stSetupHelp:'Your Worker needs META_TOKEN and this device code in IG_CODE. Steps are in the chat.',
+ aStats:'My stats',stSetup:'Set up My stats',stSetupHelp:'Your Worker needs META_TOKEN and this device code in IG_CODE. Steps are in Settings, Help and repair.',
  devCode:'Your device code',copyCode:'Copy code',refresh:'Refresh',refreshAll:'Refresh all',updated:'Updated',never:'not yet',readyIn:'Ready in',min:'min',
  followers:'Followers',posts:'Posts',following:'Following',
  last30:'Last 30 days',reach:'Reach',views:'Views',engaged:'Accounts engaged',interactions:'Interactions',profileViews:'Profile visits',follows:'Follows',
@@ -23,7 +23,7 @@ Object.assign(WORDS.en,{
  replies:'replies',exits:'exits',fwd:'taps forward',back:'taps back',noLive:'No live stories right now.'
 });
 Object.assign(WORDS.ar,{
- aStats:'أرقامي',stSetup:'جهّز أرقامي',stSetupHelp:'الـ Worker يحتاج META_TOKEN ورمز هالجهاز في IG_CODE. الخطوات في المحادثة.',
+ aStats:'أرقامي',stSetup:'جهّز أرقامي',stSetupHelp:'الـ Worker يحتاج META_TOKEN ورمز هالجهاز في IG_CODE. الخطوات في الإعدادات، صفحة المساعدة.',
  devCode:'رمز جهازك',copyCode:'انسخ الرمز',refresh:'تحديث',refreshAll:'حدّث الكل',updated:'آخر تحديث',never:'للحين لا',readyIn:'جاهز بعد',min:'د',
  followers:'المتابعين',posts:'البوستات',following:'تتابع',
  last30:'آخر ٣٠ يوم',reach:'الوصول',views:'المشاهدات',engaged:'حسابات تفاعلت',interactions:'التفاعلات',profileViews:'زيارات البروفايل',follows:'متابعات',
