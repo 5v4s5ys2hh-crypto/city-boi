@@ -114,8 +114,8 @@ function vCity(){
 
 function vBToday(){const d=ds(new Date()),done=!!(S.cb.done&&S.cb.done[d]&&chOff===0),n=Object.keys(S.cb.done||{}).length;
  return `<div class="card tile t-butter tilt" data-act="tiltOn"><span class="lbl">${esc(T('dailyPrompt'))}</span><div class="big">${esc(L(pickD(DAILY)))}</div><div class="help" style="margin:6px 0 0">${esc(T('tiltHint'))}</div></div>
- <div class="card tile t-pink"><span class="lbl">${esc(T('challenge'))}</span><div class="big2">${esc(L(pickD(CHAL,chOff*7)))}</div>
-  <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-act="chDone">${esc(done?T('didItDone'):T('didIt'))}</button><button class="btn alt sm" data-act="chNext">${esc(T('another'))}</button><span class="sp"></span><span class="help" style="margin:0">${esc(T('streak'))}: ${n}</span></div></div>
+ <div class="card tile t-pink"><span class="lbl">${esc(T('challenge'))}</span><div class="big2">${MO.text('chal',L(pickD(CHAL,chOff*7)))}</div>
+  <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-act="chDone">${esc(done?T('didItDone'):T('didIt'))}</button><button class="btn alt sm" data-act="chNext">${esc(T('another'))}</button><span class="sp"></span><span class="help" style="margin:0">${esc(T('streak'))}: ${MO.num('chn',n,'i')}</span></div></div>
  <div class="card tile t-mint"><span class="lbl">${esc(T('outfitPick'))}</span><div class="big2">${esc(L(pickD(COMBOS)))}</div></div>
  <div class="card tile t-lilac"><span class="lbl">${esc(T('rules'))}</span><ul class="soon">${RULES.map(r=>`<li>${esc(L(r))}</li>`).join('')}</ul></div>`}
 

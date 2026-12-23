@@ -1,7 +1,7 @@
 /* City Boi: state, saving, screens and settings.
    Everything is saved on this phone first (localStorage), then backed up to Google Drive by drive.js.
    City Boi is its own app. It happens to live on the same web address as Big Plans, so every key here starts with "cityboi_" to keep them apart. */
-const APP_VERSION='7.4';          // keep in step with V in sw.js
+const APP_VERSION='8.0';          // keep in step with V in sw.js
 const KEY='cityboi_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -45,7 +45,7 @@ const PARTS_DONE=5;
 function vHome(){
  return `<section class="hero"><div class="kick">${esc(today())}</div><h2>${esc(greet())}, <i>${esc(S.lang==='ar'?'سيتي بوي':'City Boi')}</i>.</h2><div class="sub">${esc(T('tagline'))}</div></section>
  ${SAFE.banners()}
- <div class="card tile t-butter line"><div class="lbl">${esc(T('todayLine'))}</div><div class="big" lang="en" dir="ltr">“${esc(LINES[lineI])}”</div>
+ <div class="card tile t-butter line"><div class="lbl">${esc(T('todayLine'))}</div><div class="big" lang="en" dir="ltr">${MO.text('line','“'+LINES[lineI]+'”')}</div>
   <div class="row"><button class="btn sm" data-act="copyLine">${esc(T('copy'))}</button><button class="btn sm alt" data-act="nextLine">${esc(T('anotherLine'))}</button></div></div>
  ${typeof homeExtra==='function'?homeExtra():''}`}
 
@@ -89,6 +89,7 @@ function settings(){try{if(GD.on()||GD.cid())GD.load().catch(()=>{})}catch(e){}
  ${looksBlock()}
  <span class="lbl">${esc(T('theme'))}</span>${seg('theme',S.theme,[['auto',T('auto')],['light',T('light')],['dark',T('dark')]])}
  <span class="lbl">${esc(T('design'))}</span><div class="dsg">${DESIGNS.map(d=>`<button class="d-${d} ${(S.design||'glass')===d?'on':''}" data-act="design" data-v="${d}" aria-label="${esc(T('d_'+d))}"><i></i>${esc(T('d_'+d))}</button>`).join('')}</div>
+ <span class="lbl">${esc(T('motion'))}</span>${seg('motion',S.motion===false?'off':'on',[['on',T('mOn')],['off',T('mOff')]])}<div class="help">${esc(T('motionHelp'))}</div>
  ${CS.section()}
  <span class="lbl">${esc(T('driveTitle'))}</span>${CS.ok()?`<div class="help">${esc(S.lang==='ar'?'اختياري: مع الحفظ في السحابة، درايف ما يفتح نوافذ لحاله. يحفظ بس لما تضغط احفظ الحين.':'Optional now: with cloud save on, Drive no longer opens pop-ups by itself. It backs up only when you tap Back up now.')}</div>`:''}
  ${GD.on()?`<div class="help" id="gdmsg">${esc(GD.last||T('driveOn'))}</div><div class="row wrap"><button class="btn sm" data-act="gdBack">${esc(T('backupNow'))}</button><button class="btn alt sm" data-act="gdRestore">${esc(T('restore'))}</button><button class="btn alt sm" data-act="gdOff">${esc(T('disconnect'))}</button></div>`
@@ -109,13 +110,14 @@ const A={
  theme(v){S.theme=v;save();applyTheme();$('sheet').innerHTML=settings()},
  look(v){if(!LOOKS.some(x=>x[0]===v))return;S.look=v;save();applyTheme();$('sheet').innerHTML=settings()},
  lookMode(v){S.lookPair=Object.assign({on:false,day:S.look||'cityboi',night:'sunset'},S.lookPair||{});S.lookPair.on=v==='pair';save();applyTheme();$('sheet').innerHTML=settings()},
+ motion(v){S.motion=v!=='off';save();$('sheet').innerHTML=settings()},
  design(v){if(!DESIGNS.includes(v))return;S.design=v;save();applyTheme();$('sheet').innerHTML=settings()},
  nextLine(){lineI=(lineI+1)%LINES.length;render(1)},
  copyLine(){copyText(LINES[lineI])},
  gdOff(){try{localStorage.removeItem(KEY+'.gdon')}catch(e){}GD.tok=null;$('sheet').innerHTML=settings();render(1)},
  async update(){const r=window.checkUpdate?await checkUpdate():'offline';SAFE.toast(T(r==='new'?'updGet':r==='latest'?'updated':'updOff'),'info')}
 };
-function copyText(t){const done=()=>SAFE.toast(T('copied'),'success');
+function copyText(t){const done=()=>{const b=MO.btn;if(!(b&&b.matches('.btn,.link,.chip')&&MO.swap(b,b.offsetWidth<92?'✓':'✓ '+T('copied'))))SAFE.toast(T('copied'),'success')};
  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();
  function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}}
 

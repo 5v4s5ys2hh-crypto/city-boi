@@ -175,12 +175,13 @@ function vProf(){
 
 function vCol(){const w=S.looks.wc||'';
  return `<div class="card tile t-lilac"><span class="lbl">${esc(T('seasonT'))}</span><div class="big2">${esc(T('seasonIs'))}</div><div class="help" style="margin:6px 0 0">${esc(T('seasonWhy'))}</div></div>
- ${SEASON.map(([k,list])=>guide(T(k),`<div class="sws">${list.map(c=>sw_(c)).join('')}</div>`)).join('')}
+ ${TRY.card()}
+ ${SEASON.map(([k,list])=>guide(T(k),`<div class="sws">${list.map(c=>TRY.sw(c)).join('')}</div>`)).join('')}
  <div class="note">${esc(T('firstGuess'))}</div>
- ${guide(T('nearFace'),`<div class="sws">${COLS.face.map(c=>sw_(c)).join('')}</div>`)}
- ${guide(T('accent'),`<div class="sws">${COLS.accent.map(c=>sw_(c)).join('')}</div><div class="help">${esc(S.lang==='ar'?'يمشي معك لأنه يعطي تباين مع ملامحك الغامقة. خله للقمصان والكابات.':'It works because it contrasts with your dark features. Keep it to shirts and caps.')}</div>`)}
- ${guide(T('bottoms'),`<div class="sws">${COLS.bottoms.map(c=>sw_(c)).join('')}</div>`)}
- ${guide(T('testFirst'),`<div class="sws">${COLS.test.map(c=>sw_(c)).join('')}</div><div class="help">${esc(S.lang==='ar'?'ممكن تطفي لونك إذا كانت قريبة من وجهك. جربها قدام مراية في ضوء النهار.':'They may wash you out right at the face. Try them in a mirror in daylight.')}</div>`)}
+ ${guide(T('nearFace'),`<div class="sws">${COLS.face.map(c=>TRY.sw(c)).join('')}</div>`)}
+ ${guide(T('accent'),`<div class="sws">${COLS.accent.map(c=>TRY.sw(c)).join('')}</div><div class="help">${esc(S.lang==='ar'?'يمشي معك لأنه يعطي تباين مع ملامحك الغامقة. خله للقمصان والكابات.':'It works because it contrasts with your dark features. Keep it to shirts and caps.')}</div>`)}
+ ${guide(T('bottoms'),`<div class="sws">${COLS.bottoms.map(c=>TRY.sw(c)).join('')}</div>`)}
+ ${guide(T('testFirst'),`<div class="sws">${COLS.test.map(c=>TRY.sw(c)).join('')}</div><div class="help">${esc(S.lang==='ar'?'ممكن تطفي لونك إذا كانت قريبة من وجهك. جربها قدام مراية في ضوء النهار.':'They may wash you out right at the face. Try them in a mirror in daylight.')}</div>`)}
  <button class="btn gold wide" data-act="colourCard">${esc(T('colourCard'))}</button>
  ${guide(T('whiteCream'),`<div class="help">${esc(T('whiteCreamHow'))}</div><div class="seg">${[['white',T('white')],['cream',T('cream')]].map(o=>`<button class="${w===o[0]?'on':''}" data-act="wcPick" data-v="${o[0]}">${esc(o[1])}</button>`).join('')}</div><div class="help">${esc(w?T('winnerIs')+': '+T(w):T('notYet'))}</div>`)}
  ${guide(T('metalTitle'),`<b>${esc(T('metalIs'))}</b><div class="help">${esc(S.lang==='ar'?'يمشون مع الجلد الأسود والإكسسوارات الفضية في ستايلك.':'They match the black leather and silver hardware in your style.')}</div>`)}

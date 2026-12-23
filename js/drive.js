@@ -72,7 +72,7 @@ const SAFE={
  ls(k,v){try{if(v===undefined)return localStorage.getItem(KEY+'.'+k);if(v===null)localStorage.removeItem(KEY+'.'+k);else localStorage.setItem(KEY+'.'+k,v)}catch(e){return null}},
  dev(){let d=SAFE.ls('dev');if(!d){d=uid()+uid();SAFE.ls('dev',d)}return d},
  /* What a copy holds: saved items (anything with an id that isn't an untouched starter item) and filled-in notes. */
- counts(o){let items=0,notes=0;const SKIP={v:1,lang:1,theme:1,name:1,handle:1,del:1,lastExport:1,lastSound:1,design:1,look:1,lookPair:1};
+ counts(o){let items=0,notes=0;const SKIP={v:1,lang:1,theme:1,name:1,handle:1,del:1,lastExport:1,lastSound:1,design:1,look:1,lookPair:1,motion:1};
   const walk=(x,top)=>{if(Array.isArray(x)){x.forEach(y=>{if(y&&typeof y==='object'&&y.seed&&!y.mod)return;if(y&&typeof y==='object'&&y.id!=null)items++;walk(y)});return}
    if(x&&typeof x==='object'){for(const k in x){if(top&&SKIP[k])continue;const v=x[k];if(typeof v==='string'&&v.trim().length>2&&!/^(data:|https?:)/.test(v)&&k!=='id')notes++;else walk(v)}}};
   walk(o||S,true);return{items,notes}},
@@ -121,7 +121,7 @@ const SAFE={
   <div class="help">${esc(T('mergeHelp'))}</div>
   <button class="btn wide" data-act="safeApply" data-v="merge">${esc(T('mergeRec'))}</button><button class="btn alt wide" data-act="safeApply" data-v="replace">${esc(T('replace'))}</button></div></div>`},
  async apply(how){const p=SAFE.pending;if(!p)return;try{await SAFE.keepUndo()}catch(e){SAFE.toast(e.message,'error');return}
-  const keep={lang:S.lang,theme:S.theme,design:S.design,look:S.look,lookPair:S.lookPair},next=how==='replace'?SAFE.clone(p.o):SAFE.merge(S,p.o);
+  const keep={lang:S.lang,theme:S.theme,design:S.design,look:S.look,lookPair:S.lookPair,motion:S.motion},next=how==='replace'?SAFE.clone(p.o):SAFE.merge(S,p.o);
   S=Object.assign(DEF(),next,how==='replace'?{}:keep);SAFE.pending=null;save();GD.lastBody='';
   if(GD.on()){GD.seen=Date.now();SAFE.ls('seen',String(GD.seen));GD.conflict=null;GD.pending=true;try{await GD.push(true,1)}catch(e){}}
   $('sheet').innerHTML='';render();SAFE.toast(how==='replace'?(S.lang==='ar'?'تم الاسترجاع':'Restored from the backup'):(S.lang==='ar'?'تم الدمج. ما ضاع شي.':'Merged. Nothing was lost.'),'success')},

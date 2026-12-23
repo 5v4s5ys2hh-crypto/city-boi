@@ -132,14 +132,14 @@ const promptBtn=k=>`<div class="row pbtns"><button class="btn gold sp" data-act=
 function homeExtra(){
  const ws=weekStart(new Date()),we=new Date(ws);we.setDate(we.getDate()+7);
  const wk=S.posts.filter(p=>p.date&&new Date(p.date+'T12:00:00')>=ws&&new Date(p.date+'T12:00:00')<we).length;
- const tile=(c,n,l,sub)=>`<button class="tbox t-${c}" data-act="goSub" data-v="${sub}"><span class="tl">${esc(l)}</span><b>${n}</b></button>`;
+ const tile=(c,n,l,sub)=>`<button class="tbox t-${c}" data-act="goSub" data-v="${sub}"><span class="tl">${esc(l)}</span><b>${MO.num('t:'+sub,n,'i')}</b></button>`;
  const mini=`<div class="tiles mini">${tile('butter',S.ideas.length,T('mIdeas'),'ideas')}${tile('pink',S.scripts.filter(s=>s.status==='ready').length,T('mScripts'),'scripts')}${tile('mint',S.edits.filter(e=>e.status==='ready').length,T('mEdits'),'edits')}${tile('lilac',wk,T('mWeek'),'cal')}</div>`;
  return `<form class="catch" data-form="idea"><input class="in" id="ideaIn" placeholder="${esc(T('ideaPh'))}" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">${esc(T('save'))}</button></form>
  ${vTodos().replace('<div class="card">','<div class="card">'+mini)}`}
 
 function vTodos(){const n={1:0,2:0,3:0};S.todos.forEach(t=>{if(!t.done)n[t.p]++});
  const list=S.todos.slice().sort((a,b)=>(a.done-b.done)||(a.p-b.p)).map(t=>`<div class="todo${t.done?' done':''}"><button class="ck" data-act="todoTick" data-v="${t.id}" aria-label="${esc(T('done'))}">${t.done?'✓':''}</button><span class="ptag p${t.p}">P${t.p}</span><span class="sp">${esc(t.t)}</span>${t.sub?`<button class="btn alt xs" data-act="goSub" data-v="${t.sub}">${esc(T('open'))}</button>`:''}<button class="x" data-act="todoDel" data-v="${t.id}" aria-label="${esc(T('del'))}">✕</button></div>`).join('');
- return `<div class="card"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('todos'))} · <span class="ptag p1">P1</span> ${n[1]} <span class="ptag p2">P2</span> ${n[2]} <span class="ptag p3">P3</span> ${n[3]}</span>${S.todos.some(t=>t.done)?`<button class="link" data-act="todoClear">${esc(T('clearDone'))}</button>`:''}</div>
+ return `<div class="card"><div class="row"><span class="lbl sp" style="margin:0">${esc(T('todos'))} · <span class="ptag p1">P1</span> ${n[1]} <span class="ptag p2">P2</span> ${n[2]} <span class="ptag p3">P3</span> ${n[3]}</span>${S.todos.some(t=>t.done)?`<button class="link" data-act="todoClear">${esc(T('clearDone'))}</button>`:''}</div>${S.todos.length?MO.seg('todos',S.todos.filter(t=>t.done).length,S.todos.length):''}
  ${list||empty(T('allClear'))}
  <form class="catch" data-form="todo"><input class="in" id="todoIn" placeholder="${esc(T('todoPh'))}" autocomplete="off" enterkeyhint="done"><select id="todoP" class="in sel" aria-label="P"><option value="1">P1</option><option value="2" selected>P2</option><option value="3">P3</option></select><button class="btn" type="submit">${esc(T('add'))}</button></form></div>`}
 

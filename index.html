@@ -153,7 +153,7 @@ details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webki
 .kpis.myn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .todo{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .todo:first-of-type{border-top:0}.todo.done .sp{text-decoration:line-through;color:var(--muted)}
-.ck{flex:none;width:36px;height:36px;font-size:17px;border-radius:9px;border:1.5px solid var(--butter);background:transparent;color:var(--ok);font-weight:700;display:grid;place-items:center;padding:0}
+.ck{flex:none;width:36px;height:36px;font-size:17px;border-radius:11px;border:2px solid color-mix(in srgb,currentColor 0%,color-mix(in srgb,var(--ink) 34%,transparent));background:transparent;transition:background-color .2s,border-color .2s;color:var(--ok);font-weight:700;display:grid;place-items:center;padding:0}
 .ptag{display:inline-block;font:700 11px/1 var(--sans);padding:4px 6px;border-radius:6px;color:var(--tink);letter-spacing:0;text-transform:none}
 .p1{background:var(--pink)}.p2{background:var(--butter)}.p3{background:var(--mint)}
 .x{flex:none;min-width:36px;min-height:36px;border:0;background:none;color:var(--muted);font-size:16px;border-radius:10px}
@@ -347,6 +347,17 @@ html[data-look=sunset]{--base:#0d0a0c;--ink:#f7eee9;--muted:#b49c98;--accent:#ff
 .pal .pnm{display:block;margin-top:5px}
 .pairrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.pairrow select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
 html[data-look=sunset] .tile .btn{background:var(--accent);border-color:var(--accent);color:var(--on)}html[data-look=sunset] .tile .btn.alt{background:transparent;color:var(--tink);border-color:rgba(255,220,200,.35)}
+/* v8: ticks you can see on every tile, and a filled look when done */
+.tile .ck{border-color:color-mix(in srgb,var(--tink) 42%,transparent);background:rgba(255,255,255,.28)}
+.todo.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.tiles.mini .tbox{min-height:80px}.tbox .mo-n,.tbox b .mo-n{font:inherit}
+.card .mo-seg{margin:12px 0 6px}.tile .mo-seg{--mo:var(--tink);--mo-track:color-mix(in srgb,var(--tink) 16%,transparent)}.tile .mo-seg.full{--mo:#2f7a3c}
+.line .big .mo-t{min-height:1.1em}
+.tryc{position:sticky;top:calc(124px + env(safe-area-inset-top));z-index:9;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;background:var(--base);-webkit-backdrop-filter:none;backdrop-filter:none}
+.tryc .sp{flex:1;min-width:0}.tryc .lbl{margin:0 0 4px}.tryc .big2{font:400 27px/1.08 var(--serif)}.tryc .seg{margin:0}.tryc .seg button{padding-inline:4px;font-size:13px;min-height:38px}
+.trypic{flex:none;width:118px;height:132px;border-radius:18px;background:color-mix(in srgb,var(--ink) 6%,var(--base));display:grid;place-items:center}.trypic svg{width:108px;height:120px}
+html.dark .swatch i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}html.dark .trypic{background:color-mix(in srgb,var(--ink) 17%,var(--base))}
+button.swatch{font-family:inherit;min-height:42px}.swatch.on{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
 /* easier tapping */
 .btn.xs{min-height:36px}
 /* ===== Designs: shape and feel (colours stay City Boi's) ===== */
@@ -403,6 +414,7 @@ html[dir=rtl][data-design=street] .btn,html[dir=rtl][data-design=street] .hero h
 <main id="app" class="wrap"></main>
 <nav id="nav" hidden></nav><nav id="navp" hidden></nav>
 <div id="sheet"></div>
+<script src="js/motion.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/core.js"></script>
 <script src="js/drive.js"></script>
@@ -410,6 +422,7 @@ html[dir=rtl][data-design=street] .btn,html[dir=rtl][data-design=street] .hero h
 <script src="js/cloud.js"></script>
 <script src="js/content.js"></script>
 <script src="js/looks.js"></script>
+<script src="js/tryon.js"></script>
 <script src="js/cityboi.js"></script>
 <script src="js/art.js"></script>
 <script src="js/agencies.js"></script>
@@ -424,6 +437,8 @@ html[dir=rtl][data-design=street] .btn,html[dir=rtl][data-design=street] .hero h
 <script src="js/radar.js"></script>
 <script src="js/igoff.js"></script>
 <script>
+['theme','look','design','lookMode'].forEach(n=>{const f=A[n];A[n]=(...a)=>MO.wash(()=>f(...a))});['lang','motion'].forEach(n=>{const f=A[n];A[n]=(...a)=>MO.still(()=>f(...a))});
+MO.setup({off:()=>S.motion===false});
 render();
 addEventListener('glass:ready',renderNav);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
